@@ -149,9 +149,10 @@ class DashboardPage(QWidget):
 
 
 class ProductPage(QWidget):
-    def __init__(self, database: Database, notify: Any) -> None:
+    def __init__(self, database: Database, notify: Any, _parentWin= None) -> None:
         super().__init__()
         self.database = database
+        self.setParentWindow(_parentWin)
         self.notify = notify
         self.current_id: int | None = None
         self._loading = False
@@ -230,6 +231,9 @@ class ProductPage(QWidget):
 
         self.refresh_suppliers()
         self.refresh_table()
+
+    def setParentWindow(self, p) -> None:
+        self._parentWin = p
 
     def _build_general_tab(self) -> None:
         tab = QWidget()
@@ -313,6 +317,11 @@ class ProductPage(QWidget):
     def refresh_suppliers(self, selected_id: int | None = None) -> None:
         self.supplier_combo.clear()
         self.supplier_combo.addItem("Sin proveedor", None)
+
+        print("\n\n vendors:", self._parentWin.main_list_vendors())
+        for vendor in self._parentWin.main_list_vendors():
+            self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui
+
         for supplier in self.database.list_suppliers():
             self.supplier_combo.addItem(supplier["name"], supplier["id"])
         index = self.supplier_combo.findData(selected_id)

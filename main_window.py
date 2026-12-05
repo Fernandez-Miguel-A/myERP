@@ -1157,10 +1157,14 @@ class MainWindow(QMainWindow):
         self.inicio.setObjectName("inventoryInicio")
         self.pages.addWidget(self.inicio)
 
+    def main_list_vendors(self) -> list:
+        return self.database.list_vendors()
+
     def _build_productos_page(self) -> None:
         self.productos = ProductPage(
             self.inventory_database,
             self._notify_inventory,
+            self
         )
         self.productos.setObjectName("inventoryProductos")
         self.pages.addWidget(self.productos)
