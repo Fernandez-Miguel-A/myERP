@@ -229,7 +229,9 @@ class ProductPage(QWidget):
         self.low_stock_checkbox.toggled.connect(self.refresh_table_with_low_stock)
         self.table.itemSelectionChanged.connect(self._selection_changed)
 
-        self.refresh_suppliers()
+        ##self.refresh_suppliers() ## modificando # aqui
+
+        self.supplier_combo.addItem("Sin proveedor", None)
         self.refresh_table()
 
     def setParentWindow(self, p) -> None:
@@ -321,7 +323,8 @@ class ProductPage(QWidget):
         print("\n\n vendors:", self._parentWin.main_list_vendors())
         for vendor in self._parentWin.main_list_vendors():
             print("vendor.id", vendor.id)
-            self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui
+            self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui, Queda pendiente la revision del 'id' y
+                                                            ## lo que significa utilizarlo
 
         ##for supplier in self.database.list_suppliers():
         ##    print("supplier.id", supplier["id"])

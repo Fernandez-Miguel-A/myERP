@@ -1238,7 +1238,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "inicio"):
             self.inicio.refresh()
         if hasattr(self, "productos"):
-            self.productos.refresh_suppliers()
+            ## self.productos.refresh_suppliers() # modificando aqui
             self.productos.refresh_table(self.productos.current_id)
         if hasattr(self, "proveedores"):
             self.proveedores.refresh_table(self.proveedores.current_id) ## aqui, pendiente de eliminacion
