@@ -1227,18 +1227,21 @@ class MainWindow(QMainWindow):
         self.info_tab_button.setChecked(index == 1)
 
     def _refresh_pages(self) -> None:
+        # deberia actualizar solo una pestaña al presionar un boton
+        # y no actualizar todas las pestañas al presionar un '_nav_buttons'
         invoices = self.database.list_invoices()
-        self._refresh_dashboard(invoices)
-        self._refresh_customers(invoices)
-        self._refresh_reporting(invoices)
-        self._refresh_vendors()
         if hasattr(self, "inicio"):
             self.inicio.refresh()
         if hasattr(self, "productos"):
             ## self.productos.refresh_suppliers() # modificando aqui
             self.productos.refresh_table(self.productos.current_id)
-        if hasattr(self, "proveedores"):
-            self.proveedores.refresh_table(self.proveedores.current_id) ## aqui, pendiente de eliminacion
+        
+        # refresh_Invoices
+        self._refresh_dashboard(invoices)
+        self._refresh_customers(invoices)
+        self._refresh_vendors()
+        self._refresh_reporting(invoices)
+        # refresh_configuration
 
     def _refresh_vendors(self, *_args: object) -> None:
         vendors = self.database.list_vendors()
