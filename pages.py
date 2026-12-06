@@ -400,6 +400,7 @@ class ProductPage(QWidget):
     def load_product(self, product_id: int) -> None:
         product = self.database.get_product(product_id)
         if product is None:
+            print("load_product: product is None")
             self.refresh_table()
             return
         self.current_id = product_id
@@ -440,6 +441,7 @@ class ProductPage(QWidget):
             self.activity_list.addItem("Sin actividad registrada.")
 
     def new_product(self) -> None:
+        print("\n\n new_product")
         self._onNewProduct = True
         self.delete_button.setText("Descartar")
         self.current_id = None
@@ -507,7 +509,13 @@ class ProductPage(QWidget):
             items = self.table.selectedItems()
 
             if not items:
-                items = [self.table.item(0, 0)]
+                o = self.table.item(0, 0)
+                if o is None:
+                    print("\n\n self.new_product()")
+                    self.new_product() ## Carga un Elemento VACIO
+                    return
+                items = [o]
+                print(f"\n\n delete_product:: '{o}'")
             if items:
                 item = self.table.item(items[0].row(), 0)
 

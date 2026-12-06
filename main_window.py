@@ -1173,10 +1173,7 @@ class MainWindow(QMainWindow):
         pass
 
     def _refresh_inventory_supplier_data(self) -> None:
-        selected_id = self.productos.supplier_combo.currentData()
-        self.productos.refresh_suppliers(selected_id)
-        self.productos.refresh_table(self.productos.current_id)
-        self.inicio.refresh()
+        pass
 
     def _notify_inventory(self, message: str, error: bool = False) -> None:
         self.statusBar().showMessage(message, 6000)
