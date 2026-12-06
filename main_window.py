@@ -186,7 +186,7 @@ class MainWindow(QMainWindow):
             "Facturación",
             "Dashboard",
             "Clientes",
-            "Proveedor",
+            "Proveedores",
             "Reportes",
             "Configuracion",
         ]
@@ -1164,7 +1164,7 @@ class MainWindow(QMainWindow):
         self.productos = ProductPage(
             self.inventory_database,
             self._notify_inventory,
-            self
+            self        # estoy trabajando aqui
         )
         self.productos.setObjectName("inventoryProductos")
         self.pages.addWidget(self.productos)

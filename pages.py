@@ -320,10 +320,12 @@ class ProductPage(QWidget):
 
         print("\n\n vendors:", self._parentWin.main_list_vendors())
         for vendor in self._parentWin.main_list_vendors():
+            print("vendor.id", vendor.id)
             self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui
 
-        for supplier in self.database.list_suppliers():
-            self.supplier_combo.addItem(supplier["name"], supplier["id"])
+        ##for supplier in self.database.list_suppliers():
+        ##    print("supplier.id", supplier["id"])
+        ##    self.supplier_combo.addItem(supplier["name"], supplier["id"])
         index = self.supplier_combo.findData(selected_id)
         self.supplier_combo.setCurrentIndex(index if index >= 0 else 0)
 
