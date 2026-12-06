@@ -427,6 +427,10 @@ class ProductPage(QWidget):
         for item in activities:
             value = str(item["created_at"])
             datetime = QDateTime.fromString(value, "yyyy-MM-dd hh:mm:ss")
+            if not datetime.isValid():
+                QMessageBox.warning(self, "Formato de Fecha Invalido", "Fallo al cargar el siguiente formato: 'yyyy-MM-dd hh:mm:ss'")
+                datetime = QDateTime.fromString(value, "d-M-yyyy hh:mm")
+            
             ## print(f"load_product: '{value}', '{datetime.toString("d-M-yyyy hh:mm")}'")
             self.activity_list.addItem(f'{datetime.toString("d-M-yyyy hh:mm")}  ·  {item["message"]}')
         if not activities:
