@@ -1210,15 +1210,15 @@ class MainWindow(QMainWindow):
         return table
 
     def _select_page(self, name: str) -> None:
-        if name != self._page_names[0] and self.pages.currentIndex() == 0:
+        if name != self._page_names[2] and self.pages.currentIndex() == 2:
             if not self._confirm_pending_changes()[0]:
-                self._nav_buttons[self._page_names[0]].setChecked(True)
+                self._nav_buttons[self._page_names[2]].setChecked(True)
                 return
         index = self._page_names.index(name)
         self.pages.setCurrentIndex(index)
         for page_name, button in self._nav_buttons.items():
             button.setChecked(page_name == name)
-        if name != self._page_names[0]:
+        if name != self._page_names[2]:
             self._refresh_pages()
 
     def _select_invoice_tab(self, index: int) -> None:
