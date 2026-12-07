@@ -1212,14 +1212,15 @@ class MainWindow(QMainWindow):
     def _select_page(self, name: str) -> None:
         if name != self._page_names[2] and self.pages.currentIndex() == 2:
             if not self._confirm_pending_changes()[0]:
-                self._nav_buttons[self._page_names[2]].setChecked(True)
+                ###self._nav_buttons[self._page_names[2]].setChecked(True) #inncesario
+                self._nav_buttons[name].setChecked(False)
                 return
         index = self._page_names.index(name)
         self.pages.setCurrentIndex(index)
         for page_name, button in self._nav_buttons.items():
             button.setChecked(page_name == name)
         if name != self._page_names[2]:
-            self._refresh_pages(self.pages.currentIndex())
+            self._refresh_pages(index)
 
     def _select_invoice_tab(self, index: int) -> None:
         self.tabs.setCurrentIndex(index)
@@ -1898,7 +1899,7 @@ class MainWindow(QMainWindow):
         print("\n\n\n _confirm_pending_changes::choice", choice == QMessageBox.StandardButton.Save.value, choice, QMessageBox.StandardButton.Save.value)
         if choice == QMessageBox.StandardButton.Save.value:
             return [self._save_current(), choice]
-        print("\n _confirm_pending_changes:: Save or Cancel!")
+        print("\n _confirm_pending_changes:: Discard or Cancel!")
         return [choice == QMessageBox.StandardButton.Discard.value, choice]
 
     def _save_current(self) -> bool:
