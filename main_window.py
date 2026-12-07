@@ -272,7 +272,6 @@ class MainWindow(QMainWindow):
             }
             QPushButton#actionSaveButton:hover { 
                 background: #b6f2bf;
-                border-radius: 2px;
                 border-color: #4ff27d; 
             }
 
@@ -1849,6 +1848,7 @@ class MainWindow(QMainWindow):
         invoice.reference = self.reference_edit.text().strip()
         invoice.notes = self.notes_edit.toPlainText().strip()
         invoice.lines = self._read_lines()
+        ### invoice.status = self.status ### Pendiente de revision.
         return invoice
 
     def _update_invoice_actions(self) -> None:
@@ -1924,6 +1924,7 @@ class MainWindow(QMainWindow):
         except (ValueError, sqlite3.Error) as error:
             QMessageBox.critical(self, "Could not save invoice", str(error))
             return False
+        invoice.status = "Posted"
         self.current_invoice = invoice
         self._dirty = False
         self._show_invoice(invoice)
@@ -2316,6 +2317,7 @@ class MainWindow(QMainWindow):
             "Reset to Draft",
             "Reset this posted invoice to draft?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            defaultButton=QMessageBox.StandardButton.No
         )
         if answer != QMessageBox.StandardButton.Yes.value:
             return
