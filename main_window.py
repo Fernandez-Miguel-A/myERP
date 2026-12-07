@@ -1219,28 +1219,34 @@ class MainWindow(QMainWindow):
         for page_name, button in self._nav_buttons.items():
             button.setChecked(page_name == name)
         if name != self._page_names[2]:
-            self._refresh_pages()
+            self._refresh_pages(self.pages.currentIndex())
 
     def _select_invoice_tab(self, index: int) -> None:
         self.tabs.setCurrentIndex(index)
         self.lines_tab_button.setChecked(index == 0)
         self.info_tab_button.setChecked(index == 1)
 
-    def _refresh_pages(self) -> None:
+    def _refresh_pages(self, page_idx:int =-1) -> None:
         # deberia actualizar solo una pestaña al presionar un boton
         # y no actualizar todas las pestañas al presionar un '_nav_buttons'
         invoices = self.database.list_invoices()
-        if hasattr(self, "inicio"):
-            self.inicio.refresh()
-        if hasattr(self, "productos"):
-            ## self.productos.refresh_suppliers() # modificando aqui
-            self.productos.refresh_table(self.productos.current_id)
+        if page_idx == 0 or page_idx == -1:
+            if hasattr(self, "inicio"):
+                self.inicio.refresh()
+        if page_idx == 1 or page_idx == -1:
+            if hasattr(self, "productos"):
+                ## self.productos.refresh_suppliers() # modificando aqui
+                self.productos.refresh_table(self.productos.current_id)
         
         # refresh_Invoices
-        self._refresh_dashboard(invoices)
-        self._refresh_customers(invoices)
-        self._refresh_vendors()
-        self._refresh_reporting(invoices)
+        if page_idx == 3 or page_idx == -1:
+            self._refresh_dashboard(invoices)
+        if page_idx == 4 or page_idx == -1:
+            self._refresh_customers(invoices)
+        if page_idx == 5 or page_idx == -1:
+            self._refresh_vendors()
+        if page_idx == 6 or page_idx == -1:
+            self._refresh_reporting(invoices)
         # refresh_configuration
 
     def _refresh_vendors(self, *_args: object) -> None:
@@ -1913,7 +1919,7 @@ class MainWindow(QMainWindow):
         self.current_invoice = invoice
         self._dirty = False
         self._show_invoice(invoice)
-        self._refresh_pages()
+        ##self._refresh_pages()
         self.statusBar().showMessage(f"{invoice.number} saved.", 4000)
         self.save_button.setEnabled(False) ## aqui
         return True
@@ -2000,7 +2006,7 @@ class MainWindow(QMainWindow):
             self._show_invoice(invoices[0])
         else:
             self._new_invoice()
-        self._refresh_pages()
+        ##self._refresh_pages()
         self.statusBar().showMessage(
             f"Factura {invoice.number} eliminada."
             if invoice.id is not None
@@ -2064,7 +2070,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.critical(self, "Could not post invoice", str(error))
                 return False
             self._show_invoice(self.database.get_invoice(self.current_invoice.id))
-            self._refresh_pages()
+            ##self._refresh_pages()
         return True
 
     def _print_and_send(self) -> None:
@@ -2194,7 +2200,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Could not record payment", str(error))
             return
         self._show_invoice(self.database.get_invoice(self.current_invoice.id))
-        self._refresh_pages()
+        ##self._refresh_pages()
         self.statusBar().showMessage("Payment recorded.", 4000)
 
     def _show_payments(self) -> None:
@@ -2266,7 +2272,7 @@ class MainWindow(QMainWindow):
         if invoice_id is None:
             return
         self._show_invoice(self.database.get_invoice(invoice_id))
-        self._refresh_pages()
+        ##self._refresh_pages()
         self.statusBar().showMessage("Pago eliminado y saldo actualizado.", 4000)
         delete_button.setEnabled(False)
         dialog.accept()
@@ -2283,7 +2289,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Could not create credit document", str(error))
             return
         self._show_invoice(document)
-        self._refresh_pages()
+        ##self._refresh_pages()
         message = (
             f"Credit note {document.number} created."
             if document.is_credit_note
@@ -2308,4 +2314,4 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Could not reset invoice", str(error))
             return
         self._show_invoice(self.database.get_invoice(self.current_invoice.id))
-        self._refresh_pages()
+        ##self._refresh_pages()
