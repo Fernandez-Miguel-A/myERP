@@ -1210,11 +1210,18 @@ class MainWindow(QMainWindow):
         return table
 
     def _select_page(self, name: str) -> None:
-        if name != self._page_names[2] and self.pages.currentIndex() == 2:
-            if not self._confirm_pending_changes()[0]:
+        if name != self._page_names[2]:  ###  and self.pages.currentIndex() == 2 ## Probando
+            o = self._confirm_pending_changes()
+            print("\n\n Objeto o:", o)
+            if not o[0]:  ## True->Discard, False->Cancel
                 ###self._nav_buttons[self._page_names[2]].setChecked(True) #inncesario
                 self._nav_buttons[name].setChecked(False)
+                self._move_invoice_def(0)
+                print('not self._confirm_pending_changes()[0]')
                 return
+            self._move_invoice_def(0) ## Pendiente optimizacion, en self.database.list_invoices()
+            ### queda un caso pendiente: al querer descartar las modificaciones no se sabe que se debe hacer.
+            print("\n\n Paso por _select_page()")
         index = self._page_names.index(name)
         self.pages.setCurrentIndex(index)
         for page_name, button in self._nav_buttons.items():
@@ -2027,6 +2034,9 @@ class MainWindow(QMainWindow):
         if p_chng[1] == QDialogButtonBox.StandardButton.Cancel.value:
             return
         print("\n _move_invoice::SAVE", QDialogButtonBox.StandardButton.Save)
+        self._move_invoice_def(offset)
+
+    def _move_invoice_def(self, offset: int) -> None:
         invoices = self.database.list_invoices()
         ids = [invoice.id for invoice in invoices]
         if self.current_invoice.id not in ids:
