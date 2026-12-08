@@ -327,7 +327,7 @@ class InvoiceDatabase:
     def reset_to_draft(self, invoice_id: int) -> None:
         with self._connection() as connection:
             cursor = connection.execute(
-                "UPDATE invoices SET status = 'Draft' WHERE id = ? AND status = 'Posted'",
+                "UPDATE invoices SET status = 'Draft' WHERE id = ? AND status <> 'Paid'", ####  AND status = 'Posted'
                 (invoice_id,),
             )
             if cursor.rowcount != 1:
