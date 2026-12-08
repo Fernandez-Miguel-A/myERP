@@ -779,7 +779,7 @@ class MainWindow(QMainWindow):
         self.eliminar_button.setObjectName("btn_elim")
         self.eliminar_button.setProperty("kind", "danger")
         self.eliminar_button.clicked.connect(self._elim_invoice)
-        self.eliminar_button.setEnabled(False)
+        self.eliminar_button.setEnabled(True)
         action_row.addWidget(self.eliminar_button)
         action_row.addStretch(1)
         self.status_badge = InvoiceStatusIndicator()
@@ -1772,6 +1772,7 @@ class MainWindow(QMainWindow):
         if not self._loading and self.current_invoice.status == "Draft":
             self._dirty = True
             self.save_button.setEnabled(True)
+            self.eliminar_button.setText("Descartar")
 
     def _set_invoice_editable(self, enabled: bool) -> None:
         for widget in (
@@ -1870,7 +1871,8 @@ class MainWindow(QMainWindow):
         )
         self.reset_button.setEnabled(status == "Posted")
         self.save_button.setEnabled(status == "Draft")
-        self.eliminar_button.setEnabled(status == "Draft") ## aqui. Necesita revision
+        ####self.eliminar_button.setEnabled(status == "Draft") ## aqui. Necesita revision
+        self.eliminar_button.setText("Descartar" if self._dirty else "Eliminar")
         self._set_invoice_editable(status == "Draft")
 
     def _update_record_navigation(self) -> None:
@@ -1956,8 +1958,13 @@ class MainWindow(QMainWindow):
 
     def _elim_invoice(self) -> None:
         invoice = self.current_invoice
-        if invoice.status != "Draft":
+        ####if invoice.status != "Draft":
+        ####    return
+        if self._dirty:
+            self.eliminar_button.setText("Eliminar")
+            self._show_invoice(self.database.get_invoice(invoice.id))
             return
+
         if invoice.id is None:
             title = "Descartar factura nueva"
             message = "¿Descartar la factura nueva que todavía no se guardó?"
@@ -2089,7 +2096,18 @@ class MainWindow(QMainWindow):
         return True
 
     def _print_and_send(self) -> None:
-        if self.current_invoice.status == "Draft" and not self._post_current():
+        if self.current_invoice.status == "Draft":
+            q = QMessageBox.question(
+                self,
+                "Actualizando Campos",
+                "Esta apunto de guardar los cambios ¿Desea proceder?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if q == QMessageBox.StandardButton.No.value:
+                return
+
+        if not self._post_current():
             return
         self._open_print_preview(self._collect_invoice())
 
