@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterator
 
@@ -10,7 +10,6 @@ if __package__:
     from .models import Invoice, InvoiceLine, Payment, Vendor
 else:
     from models import Invoice, InvoiceLine, Payment, Vendor
-
 
 
 from PySide6.QtCore import  QDate
@@ -122,8 +121,8 @@ class InvoiceDatabase:
                 "Deco Addict, Addison Olson",
                 "77 Santa Barbara Rd\nPleasant Hill CA 94523\nUnited States — US12345673",
                 "",
-                "2024-11-08",
-                "2024-12-08",
+                "08-11-2024",
+                "08-12-2024",
                 "30 Days",
                 "EUR",
                 "Posted",
@@ -525,14 +524,19 @@ class InvoiceDatabase:
                 "Post the source document before creating a credit note or reversal."
             )
         is_reversal = source.is_credit_note
+        
         hoy = date.today()
         FECHA = f"{hoy.day}-{hoy.month}-{hoy.year}"
+
+        _30_desp = date.today()+timedelta(days=30)
+        FECHA_30_desp = f"{_30_desp.day}-{_30_desp.month}-{_30_desp.year}"
+        
         document = Invoice(
             customer=source.customer,
             address=source.address,
             email=source.email,
             invoice_date=FECHA,
-            due_date=FECHA,
+            due_date=FECHA_30_desp,
             payment_terms="Immediate",
             currency=source.currency,
             reference=source.number,
