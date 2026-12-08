@@ -31,10 +31,10 @@ La aplicación guarda sus datos exclusivamente en
 `data/invoices.sqlite3`, dentro de la raíz de este proyecto. Esta ruta no depende
 de `LOCALAPPDATA` ni del directorio personal del usuario.
 
-Tambien incluye la base de datos `gestor_productos.db` que administra las pestañas <<Inicio>> y <<Productos>>. se crea en la carpeta de la aplicación.
+Tambien incluye la base de datos `gestor_productos.db` que administra las pestañas 'Inicio' y 'Productos'. se crea en la carpeta de la aplicación.
 Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 
-## Funcionalidades que incluye la pestaña <<Productos>>
+## Funcionalidades que incluye la pestaña 'Productos'
 
 - Alta, edición, búsqueda, eliminación y exportación CSV de productos.
 - Datos comerciales, impuestos, categorías, proveedor, código de barras y notas.
