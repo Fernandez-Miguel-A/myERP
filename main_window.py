@@ -1709,8 +1709,11 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _to_qdate(value: str) -> QDate:
-        result = QDate.fromString(value, "d-M-yyyy") # "yyyy-MM-dd"
-        return result if result.isValid() else QDate.currentDate()
+        for fmt in ("d-M-yyyy", "yyyy-MM-dd"):
+            result = QDate.fromString(value, fmt)
+            if result.isValid():
+                return result
+        return QDate.currentDate()
 
     def _populate_lines(self, lines: list[InvoiceLine]) -> None:
         self.lines_table.setRowCount(0)
@@ -1919,12 +1922,12 @@ class MainWindow(QMainWindow):
                 self, "Product required", "Add at least one product to the invoice."
             )
             return False
+        invoice.status = "Posted"
         try:
             self.database.save_invoice(invoice)
         except (ValueError, sqlite3.Error) as error:
             QMessageBox.critical(self, "Could not save invoice", str(error))
             return False
-        invoice.status = "Posted"
         self.current_invoice = invoice
         self._dirty = False
         self._show_invoice(invoice)
@@ -2323,7 +2326,7 @@ class MainWindow(QMainWindow):
             return
         try:
             self.database.reset_to_draft(self.current_invoice.id)
-        except (ValueError, sqlite_error_types()) as error:
+        except (ValueError, sqlite3.Error) as error:
             QMessageBox.critical(self, "Could not reset invoice", str(error))
             return
         self._show_invoice(self.database.get_invoice(self.current_invoice.id))

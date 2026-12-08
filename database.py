@@ -12,6 +12,9 @@ else:
     from models import Invoice, InvoiceLine, Payment, Vendor
 
 
+
+from PySide6.QtCore import  QDate
+
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "invoices.sqlite3"
 
@@ -177,12 +180,31 @@ class InvoiceDatabase:
             )
             if invoice.id is None:
                 prefix = "CN" if invoice.is_credit_note else "INV"
-                year = invoice.invoice_date[:4]
-                count = connection.execute(
-                    "SELECT COUNT(*) FROM invoices WHERE number LIKE ?",
+                ####year = str(QDate.fromString(invoice.invoice_date, "d-M-yyyy").year())
+                year = invoice.invoice_date.split("-")[-1]
+                #print("save_invoice::", year)
+                #count = connection.execute(
+                #   "SELECT COUNT(*) FROM invoices WHERE number LIKE ?",
+                #    (f"{prefix}/{year}/%",),
+                #).fetchone()[0]
+                #invoice.number = f"{prefix}/{year}/{count + 1:05d}"
+                #print(f"invoice:'{invoice.number}'")
+
+                rows = connection.execute(
+                    "SELECT number FROM invoices WHERE number LIKE ?",
                     (f"{prefix}/{year}/%",),
-                ).fetchone()[0]
-                invoice.number = f"{prefix}/{year}/{count + 1:05d}"
+                ).fetchall()
+                last = max(
+                    (
+                        int(row["number"].rsplit("/", 1)[-1])
+                        for row in rows
+                        if row["number"].rsplit("/", 1)[-1].isdigit()
+                    ),
+                    default=0,
+                )
+                invoice.number = f"{prefix}/{year}/{last + 1:05d}"
+                print(f"invoice:'{invoice.number}'")
+
                 cursor = connection.execute(
                     """
                     INSERT INTO invoices (
@@ -422,12 +444,15 @@ class InvoiceDatabase:
                 raise ValueError("The payment amount must be greater than zero.")
             if amount > round(invoice.total - row["paid_amount"], 2):
                 raise ValueError("The payment amount exceeds the outstanding balance.")
+
+            hoy = date.today()
+            FECHA = f"{hoy.day}-{hoy.month}-{hoy.year}"
             connection.execute(
                 """
                 INSERT INTO payments (invoice_id, amount, method, payment_date, reference)
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                (invoice_id, amount, method, date.today().isoformat(), reference.strip()),
+                (invoice_id, amount, method, FECHA, reference.strip()),
             )
             paid_amount = round(row["paid_amount"] + amount, 2)
             status = "Paid" if paid_amount >= invoice.total else "Posted"
@@ -500,12 +525,14 @@ class InvoiceDatabase:
                 "Post the source document before creating a credit note or reversal."
             )
         is_reversal = source.is_credit_note
+        hoy = date.today()
+        FECHA = f"{hoy.day}-{hoy.month}-{hoy.year}"
         document = Invoice(
             customer=source.customer,
             address=source.address,
             email=source.email,
-            invoice_date=date.today().isoformat(),
-            due_date=date.today().isoformat(),
+            invoice_date=FECHA,
+            due_date=FECHA,
             payment_terms="Immediate",
             currency=source.currency,
             reference=source.number,
