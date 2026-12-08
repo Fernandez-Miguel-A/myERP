@@ -1,8 +1,7 @@
-# Odoo Inv
+# myERP
 
-Aplicación de escritorio de facturación en PySide6, inspirada en la factura de
-cliente de la imagen de referencia. Incluye una factura de demostración, cálculo
-de descuentos e impuestos, almacenamiento local SQLite, registro de pagos,
+Aplicación de escritorio de facturación en PySide6, incluye una factura de demostración, 
+cálculo de descuentos e impuestos, almacenamiento local SQLite, registro de pagos,
 notas de crédito, vista previa de impresión y paneles de resumen.
 
 «Print & Send» publica la factura y abre la vista previa; desde allí se puede
@@ -49,4 +48,4 @@ Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 py -3.13 -m unittest discover -s tests -t .. -v
 ```
 
-El paquete y todo el código fuente de la aplicación están en [Odoo_inv](./Odoo_inv).
+El paquete y todo el código fuente de la aplicación están en [myERP](./myERP).
