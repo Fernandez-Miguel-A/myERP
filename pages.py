@@ -156,6 +156,7 @@ class ProductPage(QWidget):
         self.notify = notify
         self.current_id: int | None = None
         self._loading = False
+        self._Recarga_Vista = False
         self._onNewProduct = False
 
         root = QVBoxLayout(self)
@@ -383,6 +384,8 @@ class ProductPage(QWidget):
         if self._loading:
             return
         items = self.table.selectedItems()
+        if not items or self._Recarga_Vista:
+            return
         if self._onNewProduct:
             QMessageBox.information(self,
                     "Información",
@@ -444,6 +447,8 @@ class ProductPage(QWidget):
         print("\n\n new_product")
         self._onNewProduct = True
         self.delete_button.setText("Descartar")
+        self.table.clearSelection()
+        self.tabs.setCurrentIndex(0)### Pongo La pestaña principal.
         self.current_id = None
         self.product_heading.setText("Nuevo producto")
         for widget in (self.name_input, self.reference_input, self.category_input, self.barcode_input):
@@ -516,11 +521,15 @@ class ProductPage(QWidget):
                     return
                 items = [o]
                 print(f"\n\n delete_product:: '{o}'")
+            _item = None #### Prevengo Fallo
             if items:
-                item = self.table.item(items[0].row(), 0)
+                _item = self.table.item(items[0].row(), 0)
+                self._Recarga_Vista = True
+                self.table.selectRow(items[0].row())
+                self._Recarga_Vista = False
 
-            if item is not None:
-                product_id = item.data(Qt.ItemDataRole.UserRole)
+            if _item is not None:                                 # aqui puedo fallar.
+                product_id = _item.data(Qt.ItemDataRole.UserRole)
                 if isinstance(product_id, int):
                     self.load_product(product_id)
                     self._onNewProduct = False
