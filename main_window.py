@@ -8,7 +8,7 @@ from string import Template
 import os, sys
 import tempfile
 
-from PySide6.QtCore import QDate, Qt, QSize, QRectF
+from PySide6.QtCore import QDate, Qt, QSize, QRectF, QThreadPool
 from PySide6.QtGui import (
     QColor,
     QPaintEvent,
@@ -53,8 +53,14 @@ else:
     from models import Invoice, InvoiceLine, Vendor
 
 from main_definitions import *
+from conectores import EnvioTask
 from database_v1 import Database as InventoryDatabase
 from pages import DashboardPage, ProductPage
+
+from get_api_key import Ui_Dialog
+from nuevo_CORREO import Ui_Correo
+import keyring
+
 
 
 
@@ -215,6 +221,66 @@ class MainWindow(QMainWindow):
             self._show_invoice(invoices[0])
         else:
             self._new_invoice()
+
+        self.obj = None
+        self._task = None
+        self.obj_correo = None
+        self.clave_app = None
+
+    def nuevo_correo(self):
+        if self.clave_app is None:
+            QMessageBox.information(self, "Api_key", "No se cargo ninguna Api_key para esta sesion")
+            return
+        self.obj_correo = QDialog(self)
+        self._correo_ui = Ui_Correo()
+        self._correo_ui.setupUi(self.obj_correo)
+        self.obj_correo.accepted.connect(lambda: self.crear_msg(self._correo_ui.l_edit_dest.text(),
+            self._correo_ui.l_edit_asunto.text(), self._correo_ui.t_edit_msj.toHtml())
+        )
+        self.obj_correo.rejected.connect(self.clearMsj)
+
+        self.obj_correo.show()
+
+    def clearMsj(self):
+        self._task = None
+
+    def crear_msg(self, dest, asunto, cuerpo):
+        ####key = "iaud ynxd gplg otoj"## myerp.myapp.2026@gmail.com
+        ####dest = "fernandez.m.alejandro@gmail.com"
+        self._task = EnvioTask(host="smtp.gmail.com", puerto=587, usuario="myerp.myapp.2026@gmail.com", clave=self.clave_app,
+                               destinatario=dest, asunto=asunto, cuerpo=cuerpo)
+        self._task.senales.ok.connect(lambda: QMessageBox.information(self, "Listo", "Correo enviado"))
+        self._task.senales.error.connect(lambda m: QMessageBox.critical(self, "Error", m))
+
+
+    def setKey(self):
+        self.obj = QDialog(self)
+        self._diag_ui = Ui_Dialog()
+        self._diag_ui.setupUi(self.obj)
+
+        self.obj.accepted.connect(self.setApikey)
+        #self.obj.rejected.connect(Dialog.reject)
+        self.obj.show()
+
+    def setApikey(self):
+        if self._diag_ui.chk_sys.isChecked():
+            # cada vez que enviás
+            self.clave_app = keyring.get_password("mi_app_correo", "myerp.myapp.2026@gmail.com")
+            if self.clave_app is None:
+                QMessageBox.information(self, "Api_key", "¡Hubo un error en la vericacion del APIkey ingresada!")
+            return
+
+        self.clave_app = self._diag_ui.lineEdit.text()
+
+        # una sola vez, por ejemplo desde una pantalla de configuración
+        keyring.set_password("mi_app_correo", "myerp.myapp.2026@gmail.com", self.clave_app)
+
+        # cada vez que enviás
+        self.clave_app = keyring.get_password("mi_app_correo", "myerp.myapp.2026@gmail.com")
+        if self.clave_app is None:
+            QMessageBox.information(self, "Api_key", "¡Hubo un error en la vericacion del APIkey ingresada!")
+
+
 
     @staticmethod
     def _style_sheet() -> Template:
@@ -1225,6 +1291,12 @@ class MainWindow(QMainWindow):
         self.pages.setCurrentIndex(index)
         for page_name, button in self._nav_buttons.items():
             button.setChecked(page_name == name)
+
+        if index == 0:
+            self.setKey()
+        elif index == 2:
+            self.nuevo_correo()
+
         if name != self._page_names[2]:
             self._refresh_pages(index)
 
@@ -2096,6 +2168,9 @@ class MainWindow(QMainWindow):
         return True
 
     def _print_and_send(self) -> None:
+        QThreadPool.globalInstance().start(self._task)
+        self._task = None
+        self.obj_correo = None
         if self.current_invoice.status == "Draft":
             q = QMessageBox.question(
                 self,
