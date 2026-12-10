@@ -17,13 +17,15 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QDialog, QDialogButtonBox,
     QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-    QSizePolicy, QSpacerItem, QTextEdit, QWidget)
+    QSizePolicy, QSpacerItem, QWidget)
+
+from editor_html import EditorHTML
 
 class Ui_Correo(object):
     def setupUi(self, Correo):
         if not Correo.objectName():
             Correo.setObjectName(u"Correo")
-        Correo.resize(336, 244)
+        Correo.resize(339, 236)
         self.gridLayout = QGridLayout(Correo)
         self.gridLayout.setObjectName(u"gridLayout")
         self.horizontalLayout = QHBoxLayout()
@@ -61,12 +63,12 @@ class Ui_Correo(object):
 
         self.gridLayout.addWidget(self.msj, 2, 0, 1, 1)
 
-        self.t_edit_msj = QTextEdit(Correo)
+        self.t_edit_msj = EditorHTML(Correo)
         self.t_edit_msj.setObjectName(u"t_edit_msj")
 
         self.gridLayout.addWidget(self.t_edit_msj, 2, 1, 2, 1)
 
-        self.verticalSpacer = QSpacerItem(20, 111, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.verticalSpacer = QSpacerItem(20, 103, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
         self.gridLayout.addItem(self.verticalSpacer, 3, 0, 1, 1)
 
@@ -101,7 +103,7 @@ class Ui_Correo(object):
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
 "</style></head><body style=\" font-family:'Segoe UI'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt; font-weight:700;\">Esto es un mesaje de Prueba.</span></p></body></html>", None))
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt; font-weight:700;\">Esto es un mensaje de Prueba.</span></p></body></html>", None))
         self.t_edit_msj.setPlaceholderText(QCoreApplication.translate("Correo", u"Mensaje.", None))
     # retranslateUi
 

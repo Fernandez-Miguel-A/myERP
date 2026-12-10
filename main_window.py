@@ -57,8 +57,8 @@ from conectores import EnvioTask
 from database_v1 import Database as InventoryDatabase
 from pages import DashboardPage, ProductPage
 
-from get_api_key import Ui_Dialog
-from nuevo_CORREO import Ui_Correo
+from ui_files.get_api_key import Ui_Dialog
+from ui_files.nuevo_CORREO import Ui_Correo
 import keyring
 
 
