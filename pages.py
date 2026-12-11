@@ -141,7 +141,10 @@ class DashboardPage(QWidget):
         self.activity_list.clear()
         for item in self.database.recent_activity():
             value = str(item["created_at"])
-            date = QDateTime.fromString(value, "yyyy-MM-dd hh:mm:ss").toString("d-M-yyyy hh:mm")
+            date = QDateTime.fromString(value, "yyyy-MM-dd hh:mm:ss")
+            if not date.isValid():
+                date = QDateTime.fromString(value, "d-M-yyyy hh:mm:ss")
+            date = date.toString("d-M-yyyy hh:mm")
             name = item["product_name"] or "Producto eliminado"
             self.activity_list.addItem(f'{date}  ·  {item["message"]}\n{name}')
         if not self.activity_list.count():
