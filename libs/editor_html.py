@@ -54,6 +54,15 @@ class EditorHTML(QWidget):
     def setPlaceholderText(self, texto:str) -> None:
         self.editor.setPlaceholderText(texto)
 
+    def setPlainText(self, texto:str) -> None:
+        self.editor.setPlainText(texto)
+
+    def moveCursor(self, cur) -> None:
+        self.editor.moveCursor(cur)
+
+    def insertPlainText(self, texto: str):
+        self.editor.insertPlainText(texto)
+
     # ---------- Barras ----------
     def _accion(self, barra, texto, ayuda, funcion, atajo=None, marcable=False):
         accion = QAction(texto, self)

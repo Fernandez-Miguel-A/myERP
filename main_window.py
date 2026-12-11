@@ -16,7 +16,8 @@ from PySide6.QtGui import (
     QPainterPath,
     QPen,
     QTextDocument,
-    QPen
+    QPen,
+    QTextCursor
 )
 from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
 from PySide6.QtWidgets import (
@@ -191,6 +192,8 @@ class MainWindow(QMainWindow):
         self._dirty = False
         self.obj = None         #### necesaria para interactuar con 'keyring'.
         self.__clave_app = None #### idem anterior.
+        self.obj_correo = None
+        self._actividad = ""
 
         self._page_names = [
             "Inicio",
@@ -234,6 +237,10 @@ class MainWindow(QMainWindow):
             return
         self.obj_correo = _Correo(self)
         self.obj_correo.setClave_de_app(self.__clave_app)
+        self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
+        self.obj_correo.insertPlainText(self._actividad)
+        self.obj_correo.insertPlainText("\n\n")
+        self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
         self.obj_correo.show()
 
@@ -1216,8 +1223,16 @@ class MainWindow(QMainWindow):
 
     def _build_inicio_page(self) -> None:
         self.inicio = DashboardPage(self.inventory_database)
+        self.inicio._limpia_recientes.connect(self.limpiar_actividad)
+        self.inicio._recientes.connect(self.agregar_actividad)
         self.inicio.setObjectName("inventoryInicio")
         self.pages.addWidget(self.inicio)
+
+    def limpiar_actividad(self) -> None:
+        self._actividad = ""
+
+    def agregar_actividad(self, string: str) -> None:
+        self._actividad += string+"\n"
 
     def main_list_vendors(self) -> list:
         return self.database.list_vendors()
@@ -2168,7 +2183,7 @@ class MainWindow(QMainWindow):
         try:
             QThreadPool.globalInstance().start(self.obj_correo._task)
             self.obj_correo._task = None
-        except AttributeError, NameError as e:
+        except (AttributeError, NameError) as e:
             pass
         if self.current_invoice.status == "Draft":
             q = QMessageBox.question(

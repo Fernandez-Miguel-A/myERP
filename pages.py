@@ -6,7 +6,7 @@ from typing import Any
 
 from database_v1 import Database
 
-from PySide6.QtCore import Qt, QDate, QDateTime
+from PySide6.QtCore import Qt, QDate, QDateTime, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -64,6 +64,8 @@ def add_form_row(layout: QFormLayout, label: str, widget: QWidget) -> None:
 
 
 class DashboardPage(QWidget):
+    _limpia_recientes = Signal()
+    _recientes = Signal(str)
     def __init__(self, database: Database) -> None:
         super().__init__()
         self.database = database
@@ -139,6 +141,7 @@ class DashboardPage(QWidget):
             stock_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.low_table.setItem(row_index, 2, stock_item)
         self.activity_list.clear()
+        self._limpia_recientes.emit()
         for item in self.database.recent_activity():
             value = str(item["created_at"])
             date = QDateTime.fromString(value, "yyyy-MM-dd hh:mm:ss")
@@ -147,6 +150,7 @@ class DashboardPage(QWidget):
             date = date.toString("d-M-yyyy hh:mm")
             name = item["product_name"] or "Producto eliminado"
             self.activity_list.addItem(f'{date}  ·  {item["message"]}\n{name}')
+            self._recientes.emit(f'{date}  ·  {item["message"]}\n{name}')
         if not self.activity_list.count():
             self.activity_list.addItem("Todavía no hay movimientos.")
 

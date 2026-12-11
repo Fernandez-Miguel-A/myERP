@@ -64,6 +64,14 @@ class _Correo(QDialog):
         )
 
         ####self.show()
+    def moveCursor(self, cur) -> None:
+        self.ui.t_edit_msj.moveCursor(cur)
+
+    def insertPlainText(self, texto: str) -> None:
+        self.ui.t_edit_msj.insertPlainText(texto)
+
+    def set_text(self, s:str) -> None:
+        self.ui.t_edit_msj.setPlainText(s)
 
     def setClave_de_app(self, clave:str) -> None:
         self._clave_app = clave
