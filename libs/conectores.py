@@ -21,6 +21,10 @@ def enviar_correo(host, puerto, usuario, clave, destinatario, asunto, cuerpo, ad
 
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtWidgets import QDialog, QMessageBox
+
+from ui_files.nuevo_CORREO import Ui_Correo
+
 
 class Senales(QObject):
     ok = Signal()
@@ -42,3 +46,34 @@ class EnvioTask(QRunnable):
                                     "contraseña de aplicación y la dirección completa.")
         except Exception as e:
             self.senales.error.emit(str(e))
+
+
+
+
+class _Correo(QDialog):
+    """docstring for _Correo"""
+    def __init__(self, parent=None):
+        super(_Correo, self).__init__(parent)
+        self.ui = Ui_Correo()
+        self.ui.setupUi(self)
+        self._task = None
+        self._clave_app = None
+
+        self.accepted.connect(lambda: self.crear_msg(self.ui.l_edit_dest.text(),
+            self.ui.l_edit_asunto.text(), self.ui.t_edit_msj.toHtml())
+        )
+
+        ####self.show()
+
+    def setClave_de_app(self, clave:str) -> None:
+        self._clave_app = clave
+
+    def getClave_de_app(self) -> str:
+        return self._clave_app
+
+
+    def crear_msg(self, dest, asunto, cuerpo):
+        self._task = EnvioTask(host="smtp.gmail.com", puerto=587, usuario="myerp.myapp.2026@gmail.com", clave=self._clave_app,
+                               destinatario=dest, asunto=asunto, cuerpo=cuerpo)
+        self._task.senales.ok.connect(lambda: QMessageBox.information(self, "Listo", "Correo enviado"))
+        self._task.senales.error.connect(lambda m: QMessageBox.critical(self, "Error", m))
