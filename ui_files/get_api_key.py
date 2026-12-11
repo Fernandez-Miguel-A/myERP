@@ -36,6 +36,7 @@ class Ui_Dialog(object):
 
         self.lineEdit = QLineEdit(Dialog)
         self.lineEdit.setObjectName(u"lineEdit")
+        self.lineEdit.setEnabled(False)
 
         self.horizontalLayout.addWidget(self.lineEdit)
 
@@ -63,6 +64,7 @@ class Ui_Dialog(object):
         self.retranslateUi(Dialog)
         self.buttonBox.accepted.connect(Dialog.accept)
         self.buttonBox.rejected.connect(Dialog.reject)
+        self.chk_sys.clicked["bool"].connect(self.lineEdit.setDisabled)
 
         QMetaObject.connectSlotsByName(Dialog)
     # setupUi

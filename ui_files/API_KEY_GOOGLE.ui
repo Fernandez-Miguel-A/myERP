@@ -31,6 +31,9 @@
      </item>
      <item>
       <widget class="QLineEdit" name="lineEdit">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="placeholderText">
         <string>xxxx xxxx xxxx xxxx</string>
        </property>
@@ -104,6 +107,22 @@
     <hint type="destinationlabel">
      <x>286</x>
      <y>274</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>chk_sys</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>lineEdit</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>37</x>
+     <y>280</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>108</x>
+     <y>23</y>
     </hint>
    </hints>
   </connection>

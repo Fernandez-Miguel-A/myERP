@@ -109,7 +109,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
   <customwidget>
    <class>EditorHTML</class>
    <extends>QTextEdit</extends>
-   <header location="global">editor_html.h</header>
+   <header location="global">libs/editor_html.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QDialog, QDialogBu
     QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QSizePolicy, QSpacerItem, QWidget)
 
-from editor_html import EditorHTML
+from libs.editor_html import EditorHTML
 
 class Ui_Correo(object):
     def setupUi(self, Correo):
