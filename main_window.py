@@ -242,7 +242,7 @@ class MainWindow(QMainWindow):
         self.obj_correo.insertPlainText(self._actividad)
         self.obj_correo.insertPlainText("\n\n")
         self.obj_correo.insertPlainText(self._reportes)
-        self.obj_correo.insertPlainText("\n\n")
+        self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
         self.obj_correo.show()

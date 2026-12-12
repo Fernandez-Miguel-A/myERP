@@ -47,7 +47,7 @@ class EditorHTML(QWidget):
         self._aplicar_codigo()
         return self.editor.toHtml()
 
-    def setHtml(self, texto: str):
+    def setHtml(self, texto: str) -> None:
         self.ver_codigo.setChecked(False)
         self.editor.setHtml(texto)
 
@@ -60,8 +60,12 @@ class EditorHTML(QWidget):
     def moveCursor(self, cur) -> None:
         self.editor.moveCursor(cur)
 
-    def insertPlainText(self, texto: str):
+    def insertPlainText(self, texto: str) -> None:
         self.editor.insertPlainText(texto)
+
+    def insertHtml(self, texto: str) -> None: ### Pendiente de testeo.
+        self.editor.insertHtml(texto)
+
 
     # ---------- Barras ----------
     def _accion(self, barra, texto, ayuda, funcion, atajo=None, marcable=False):
