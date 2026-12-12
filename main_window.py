@@ -194,6 +194,7 @@ class MainWindow(QMainWindow):
         self.__clave_app = None #### idem anterior.
         self.obj_correo = None
         self._actividad = ""
+        self._reportes = ""
 
         self._page_names = [
             "Inicio",
@@ -239,6 +240,8 @@ class MainWindow(QMainWindow):
         self.obj_correo.setClave_de_app(self.__clave_app)
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
         self.obj_correo.insertPlainText(self._actividad)
+        self.obj_correo.insertPlainText("\n\n")
+        self.obj_correo.insertPlainText(self._reportes)
         self.obj_correo.insertPlainText("\n\n")
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
@@ -1708,7 +1711,27 @@ class MainWindow(QMainWindow):
             )
             self._set_cell(self.customers_table, row, 3, balance_text)
 
+    def volcar_tabla(self):
+        lineas = []
+        # (Opcional) encabezados
+        encabezados = []
+        for col in range(self.reporting_table.columnCount()):
+            h = self.reporting_table.horizontalHeaderItem(col)
+            encabezados.append(h.text() if h else "")
+        lineas.append(" | ".join(encabezados))
+
+        # Filas de datos
+        for fila in range(self.reporting_table.rowCount()):
+            valores = []
+            for col in range(self.reporting_table.columnCount()):
+                item = self.reporting_table.item(fila, col)  ### Falta considerar widgets anidados vease: 'cellWidget()'
+                valores.append(item.text() if item else "")  # item puede ser None
+            lineas.append(" | ".join(valores))
+
+        self._reportes += "\n".join(lineas)
+
     def _refresh_reporting(self, invoices: list[Invoice]) -> None:
+        self._reportes = ""
         groups: dict[str, list[Invoice]] = defaultdict(list)
         for invoice in invoices:
             groups[invoice.status].append(invoice)
@@ -1743,6 +1766,7 @@ class MainWindow(QMainWindow):
                 5,
                 money(sum(invoice.amount_due for invoice in entries), currency),
             )
+        self.volcar_tabla()
 
     @staticmethod
     def _set_cell(table: QTableWidget, row: int, column: int, value: str) -> None:
