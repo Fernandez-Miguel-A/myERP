@@ -328,9 +328,8 @@ class ProductPage(QWidget):
         self.supplier_combo.clear()
         self.supplier_combo.addItem("Sin proveedor", None)
 
-        print("\n\n vendors:", self._parentWin.main_list_vendors())
+        ## Seccion Necesaria para cargar los Proveedores en la vista de Productos.
         for vendor in self._parentWin.main_list_vendors():
-            print("vendor.id", vendor.id)
             self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui, Queda pendiente la revision del 'id' y
                                                             ## lo que significa utilizarlo
 
