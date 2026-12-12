@@ -5,7 +5,8 @@ cálculo de descuentos e impuestos, almacenamiento local SQLite, registro de pag
 notas de crédito, vista previa de impresión y paneles de resumen.
 
 «Print & Send» publica la factura y abre la vista previa; desde allí se puede
-imprimir o guardar como PDF. Esta versión no envía correos automáticamente.
+imprimir o guardar como PDF. Esta versión ya puede envíar correos pero 
+todavia la construccion esta en BETA.
 El módulo de proveedores permite mantener un directorio persistente de empresas,
 contactos, datos fiscales y de contacto, condiciones de pago, moneda preferida y
 notas internas. Incluye búsqueda, filtros de activos/archivados y archivado
@@ -30,7 +31,8 @@ La aplicación guarda sus datos exclusivamente en
 `data/invoices.sqlite3`, dentro de la raíz de este proyecto. Esta ruta no depende
 de `LOCALAPPDATA` ni del directorio personal del usuario.
 
-Tambien incluye la base de datos `gestor_productos.db` que administra las pestañas 'Inicio' y 'Productos'. se crea en la carpeta de la aplicación.
+Tambien incluye la base de datos `gestor_productos.db`, se crea en la carpeta de la
+aplicación, y la administra las pestañas 'Inicio' y 'Productos'.
 Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 
 ## Funcionalidades que incluye la pestaña 'Productos'
