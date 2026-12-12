@@ -12,8 +12,6 @@ else:
     from models import Invoice, InvoiceLine, Payment, Vendor
 
 
-from PySide6.QtCore import  QDate
-
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "invoices.sqlite3"
 
@@ -161,6 +159,15 @@ class InvoiceDatabase:
             ],
         )
 
+    @staticmethod
+    def _invoice_year(invoice_date: str) -> str:
+        parts = invoice_date.strip().split("-")
+        if len(parts) == 3:
+            year = parts[0] if len(parts[0]) == 4 else parts[-1]
+            if year.isdigit():
+                return year
+        raise ValueError("The invoice date must include a valid year.")
+
     def save_invoice(self, invoice: Invoice) -> Invoice:
         with self._connection() as connection:
             values = (
@@ -179,16 +186,7 @@ class InvoiceDatabase:
             )
             if invoice.id is None:
                 prefix = "CN" if invoice.is_credit_note else "INV"
-                ####year = str(QDate.fromString(invoice.invoice_date, "d-M-yyyy").year())
-                year = invoice.invoice_date.split("-")[-1]
-                #print("save_invoice::", year)
-                #count = connection.execute(
-                #   "SELECT COUNT(*) FROM invoices WHERE number LIKE ?",
-                #    (f"{prefix}/{year}/%",),
-                #).fetchone()[0]
-                #invoice.number = f"{prefix}/{year}/{count + 1:05d}"
-                #print(f"invoice:'{invoice.number}'")
-
+                year = self._invoice_year(invoice.invoice_date)
                 rows = connection.execute(
                     "SELECT number FROM invoices WHERE number LIKE ?",
                     (f"{prefix}/{year}/%",),
@@ -202,7 +200,6 @@ class InvoiceDatabase:
                     default=0,
                 )
                 invoice.number = f"{prefix}/{year}/{last + 1:05d}"
-                print(f"invoice:'{invoice.number}'")
 
                 cursor = connection.execute(
                     """

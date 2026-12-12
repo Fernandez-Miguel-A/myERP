@@ -35,11 +35,36 @@ class InvoiceDatabaseTests(unittest.TestCase):
         self.assertEqual(invoice.tax_amount, 542.25)
         self.assertEqual(invoice.total, 4157.25)
 
-    def test_new_invoice_round_trips_with_generated_number(self) -> None:
+    def test_new_invoice_round_trips_with_generated_number_iso_date(self) -> None:
         invoice = Invoice(
             customer="Example Customer",
             invoice_date="2026-01-15",
             due_date="2026-02-14",
+            lines=[
+                InvoiceLine(
+                    product="Desk",
+                    quantity=2,
+                    unit_price=100,
+                    discount=10,
+                    tax_rate=15,
+                )
+            ],
+        )
+
+        self.database.save_invoice(invoice)
+        loaded = self.database.get_invoice(invoice.id)
+
+        self.assertEqual(invoice.number, "INV/2026/00001")
+        self.assertEqual(loaded.customer, "Example Customer")
+        self.assertEqual(loaded.lines[0].product, "Desk")
+        self.assertEqual(loaded.total, 207.0)
+
+
+    def test_new_invoice_round_trips_with_generated_number_latam_date(self) -> None:
+        invoice = Invoice(
+            customer="Example Customer",
+            invoice_date="15-01-2026",
+            due_date="14-02-2026",
             lines=[
                 InvoiceLine(
                     product="Desk",
