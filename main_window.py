@@ -189,7 +189,7 @@ class MainWindow(QMainWindow):
         self.database = database
         self.current_invoice = Invoice()
         self._loading = False
-        self._dirty = False
+        self._was_modify = False
         self.obj = None         #### necesaria para interactuar con 'keyring'.
         self.__clave_app = None #### idem anterior.
         self.obj_correo = None
@@ -891,13 +891,13 @@ class MainWindow(QMainWindow):
         details.addWidget(customer_label, 0, 0, Qt.AlignmentFlag.AlignTop)
         self.customer_edit = QLineEdit()
         self.customer_edit.setPlaceholderText("Customer name")
-        self.customer_edit.textEdited.connect(self._mark_dirty)
+        self.customer_edit.textEdited.connect(self._mark_modify)
         details.addWidget(self.customer_edit, 0, 1)
         date_label = QLabel("Invoice Date")
         date_label.setObjectName("muted")
         details.addWidget(date_label, 0, 2)
         self.invoice_date_edit = self._date_edit()
-        self.invoice_date_edit.dateChanged.connect(self._mark_dirty)
+        self.invoice_date_edit.dateChanged.connect(self._mark_modify)
         details.addWidget(self.invoice_date_edit, 0, 3)
 
         address_label = QLabel("Address")
@@ -906,7 +906,7 @@ class MainWindow(QMainWindow):
         self.address_edit = QTextEdit()
         self.address_edit.setPlaceholderText("Billing address")
         self.address_edit.setMaximumHeight(78)
-        self.address_edit.textChanged.connect(self._mark_dirty)
+        self.address_edit.textChanged.connect(self._mark_modify)
         details.addWidget(self.address_edit, 1, 1)
         terms_label = QLabel("Payment terms")
         terms_label.setObjectName("muted")
@@ -923,13 +923,13 @@ class MainWindow(QMainWindow):
         details.addWidget(email_label, 2, 0)
         self.email_edit = QLineEdit()
         self.email_edit.setPlaceholderText("customer@example.com")
-        self.email_edit.textEdited.connect(self._mark_dirty)
+        self.email_edit.textEdited.connect(self._mark_modify)
         details.addWidget(self.email_edit, 2, 1)
         due_label = QLabel("Due Date")
         due_label.setObjectName("muted")
         details.addWidget(due_label, 2, 2)
         self.due_date_edit = self._date_edit()
-        self.due_date_edit.dateChanged.connect(self._mark_dirty)
+        self.due_date_edit.dateChanged.connect(self._mark_modify)
         details.addWidget(self.due_date_edit, 2, 3)
 
         currency_label = QLabel("Currency")
@@ -938,7 +938,7 @@ class MainWindow(QMainWindow):
         self.currency_combo = QComboBox()
         self.currency_combo.setObjectName("WEstilizados")
         self.currency_combo.addItems(list(CURRENCY_SYMBOLS))
-        self.currency_combo.currentTextChanged.connect(self._mark_dirty)
+        self.currency_combo.currentTextChanged.connect(self._mark_modify)
         details.addWidget(self.currency_combo, 3, 3)
         card_layout.addLayout(details)
 
@@ -1052,14 +1052,14 @@ class MainWindow(QMainWindow):
         form.setHorizontalSpacing(18)
         form.setVerticalSpacing(14)
         self.reference_edit = QLineEdit()
-        self.reference_edit.textEdited.connect(self._mark_dirty)
+        self.reference_edit.textEdited.connect(self._mark_modify)
         form.addRow("Customer Reference", self.reference_edit)
         self.notes_edit = QTextEdit()
         self.notes_edit.setPlaceholderText(
             "Payment instructions or additional invoice notes"
         )
         self.notes_edit.setMaximumHeight(130)
-        self.notes_edit.textChanged.connect(self._mark_dirty)
+        self.notes_edit.textChanged.connect(self._mark_modify)
         form.addRow("Terms & Notes", self.notes_edit)
         self.source_invoice_label = QLabel("—")
         form.addRow("Credit Note Origin", self.source_invoice_label)
@@ -1292,16 +1292,14 @@ class MainWindow(QMainWindow):
     def _select_page(self, name: str) -> None:
         if name != self._page_names[2]:  ###  and self.pages.currentIndex() == 2 ## Probando
             o = self._confirm_pending_changes()
-            print("\n\n Objeto o:", o)
-            if not o[0]:  ## True->Discard, False->Cancel
+            if not o[0]:  ## o[0]: True->Discard, False->Cancel
+                ## o[0] -> False // Se ignora la seleccion de la PAGINA y luego se actualiza la Vista Actual.
                 ###self._nav_buttons[self._page_names[2]].setChecked(True) #inncesario
                 self._nav_buttons[name].setChecked(False)
                 self._move_invoice_def(0)
-                print('not self._confirm_pending_changes()[0]')
                 return
             self._move_invoice_def(0) ## Pendiente optimizacion, en self.database.list_invoices()
             ### queda un caso pendiente: al querer descartar las modificaciones no se sabe que se debe hacer.
-            print("\n\n Paso por _select_page()")
         index = self._page_names.index(name)
         self.pages.setCurrentIndex(index)
         for page_name, button in self._nav_buttons.items():
@@ -1810,7 +1808,7 @@ class MainWindow(QMainWindow):
         )
         self._populate_lines(invoice.lines or [InvoiceLine()])
         self._loading = False
-        self._dirty = False
+        self._was_modify = False
         self._update_totals()
         self._update_invoice_actions()
         self._update_record_navigation()
@@ -1873,12 +1871,12 @@ class MainWindow(QMainWindow):
         return editor
 
     def _line_changed(self, *_args: object) -> None:
-        self._mark_dirty()
+        self._mark_modify()
         self._update_totals()
 
-    def _mark_dirty(self, *_args: object) -> None:
+    def _mark_modify(self, *_args: object) -> None:
         if not self._loading and self.current_invoice.status == "Draft":
-            self._dirty = True
+            self._was_modify = True
             self.save_button.setEnabled(True)
             self.eliminar_button.setText("Descartar")
 
@@ -1980,7 +1978,7 @@ class MainWindow(QMainWindow):
         self.reset_button.setEnabled(status == "Posted")
         self.save_button.setEnabled(status == "Draft")
         ####self.eliminar_button.setEnabled(status == "Draft") ## aqui. Necesita revision
-        self.eliminar_button.setText("Descartar" if self._dirty else "Eliminar")
+        self.eliminar_button.setText("Descartar" if self._was_modify else "Eliminar")
         self._set_invoice_editable(status == "Draft")
 
     def _update_record_navigation(self) -> None:
@@ -2008,8 +2006,8 @@ class MainWindow(QMainWindow):
             ## print("::_update_record_navigation::")
 
     def _confirm_pending_changes(self) -> list:
-        if not self._dirty:
-            print("\n\n _confirm_pending_changes::self._dirty:", self._dirty)
+        if not self._was_modify:
+            print("\n\n _confirm_pending_changes::self._was_modify:", self._was_modify)
             return [True, QDialogButtonBox.StandardButton.Discard.value]
         choice = QMessageBox.question(self, "Unsaved changes",
             "Save changes to this invoice before leaving?",
@@ -2039,7 +2037,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Could not save invoice", str(error))
             return False
         self.current_invoice = invoice
-        self._dirty = False
+        self._was_modify = False
         self._show_invoice(invoice)
         ##self._refresh_pages()
         self.statusBar().showMessage(f"{invoice.number} saved.", 4000)
@@ -2068,7 +2066,7 @@ class MainWindow(QMainWindow):
         invoice = self.current_invoice
         ####if invoice.status != "Draft":
         ####    return
-        if self._dirty:
+        if self._was_modify:
             self.eliminar_button.setText("Eliminar")
             self._show_invoice(self.database.get_invoice(invoice.id))
             return
@@ -2127,7 +2125,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.critical(self, "No se pudo eliminar la factura", str(error))
                 return
 
-        self._dirty = False
+        self._was_modify = False
         invoices = self.database.list_invoices()
         if invoices:
             self._show_invoice(invoices[0])
@@ -2169,7 +2167,7 @@ class MainWindow(QMainWindow):
         ## print("_add_line::", lines)
         lines.append(InvoiceLine())
         self._populate_lines(lines)
-        self._mark_dirty()
+        self._mark_modify()
         self._update_totals()
 
     def _remove_line(self) -> None:
@@ -2180,7 +2178,7 @@ class MainWindow(QMainWindow):
         if row < len(lines):
             lines.pop(row)
         self._populate_lines(lines or [InvoiceLine()])
-        self._mark_dirty()
+        self._mark_modify()
         self._update_totals()
 
     def _payment_terms_changed(self, terms: str) -> None:
@@ -2188,7 +2186,7 @@ class MainWindow(QMainWindow):
             days = TERM_DAYS.get(terms)
             if days is not None:
                 self.due_date_edit.setDate(self.invoice_date_edit.date().addDays(days))
-            self._mark_dirty()
+            self._mark_modify()
 
     def _post_current(self) -> bool:
         if not self._save_current():
