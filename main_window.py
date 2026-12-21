@@ -109,7 +109,7 @@ class InvoiceStatusIndicator(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self._status = "BORRADOR"
-        self.setFixedSize(142, 30)
+        self.setFixedSize(142+50, 30)
         self.setAccessibleName("Invoice status")
 
     def set_status(self, status: str) -> None:
@@ -120,6 +120,9 @@ class InvoiceStatusIndicator(QWidget):
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        font_def = painter.font()
+        font = painter.font()
+        font.setBold(True)
 
         width = float(self.width()) - 1
         height = float(self.height()) - 1
@@ -127,10 +130,12 @@ class InvoiceStatusIndicator(QWidget):
         gap = 10.0
         split = int(self.width()/2-gap) ## else 53
         midpoint = height / 2
+
         active = QColor("#62b9b3") ## "#62b9b3" if def else "#017E84"
-        inactive_border = QColor("#dfe3e8")
+        negro_tex = QColor("#333943")
+        inactive_border = QColor("#e9ebee")#### "#36a28e"
         inactive_fill = QColor("#e9ebee")
-        active_fill = QColor("#749eff")
+        active_fill = QColor("#e9ebee")#### "#36a28e" o "#749eff"
 
         draft_path = QPainterPath()
         draft_path.moveTo(0.5, 0.5)
@@ -149,28 +154,34 @@ class InvoiceStatusIndicator(QWidget):
         current_path.closeSubpath()
 
         draft_active = self._status == "BORRADOR"
-        #p = QPen("#3e41ff")
-        #p.setWidth(2)
-        painter.setPen(QPen("#3e41ff"))
+        painter.setPen(QPen("#36a28e"))#### "#36a28e" o "#3e41ff". "verde_marino" o "azul"
         painter.setBrush(active_fill if draft_active else inactive_fill)
         painter.drawPath(draft_path)
         painter.setBrush(inactive_fill if draft_active else active_fill)
         painter.drawPath(current_path)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(active if draft_active else inactive_border, 1))
+        painter.setPen(QPen(active if draft_active else inactive_border, 2))
         painter.drawPath(draft_path)
-        painter.setPen(QPen(inactive_border if draft_active else active, 1))
+        painter.setPen(QPen(inactive_border if draft_active else active, 2))
         painter.drawPath(current_path)
 
-        painter.setPen(QColor("#333943" if draft_active else "#68707b"))
+
+        if draft_active:
+            painter.setFont(font)
+        painter.setPen(active if draft_active else negro_tex)
         painter.drawText(
             QRectF(2, 0, split - 6, height),
             Qt.AlignmentFlag.AlignCenter,
             "BORRADOR",
         )
+        painter.setFont(font_def)
+
+
+        if not draft_active:
+            painter.setFont(font)
         current_status = self._status if self._status != "BORRADOR" else "PUBLICADO"
-        painter.setPen(QColor("#68707b" if draft_active else "#333943"))
+        painter.setPen(negro_tex if draft_active else active)
         painter.drawText(
             QRectF(
                 split + tip + gap,
@@ -181,6 +192,7 @@ class InvoiceStatusIndicator(QWidget):
             Qt.AlignmentFlag.AlignCenter,
             current_status,
         )
+        painter.setFont(font_def)
 
 
 class MainWindow(QMainWindow):
@@ -407,7 +419,7 @@ class MainWindow(QMainWindow):
             QPushButton#navButton:checked {
                 color: #714b67;
                 border-bottom: 2px solid #714b67;
-                font-weight: 600;
+                font-weight: 500;                 /* ---------- font-weight=600 provoca un recorte en el texto de la pestaña. ---------- */
             }
             QPushButton#linkButton {
                 color: #087c86;
