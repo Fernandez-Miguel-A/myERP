@@ -36,9 +36,9 @@ class Invoice:
     email: str = ""
     invoice_date: str = ""
     due_date: str = ""
-    payment_terms: str = "30 Days"
+    payment_terms: str = "30 Dias"
     currency: str = default_Currency
-    status: str = "Draft"
+    status: str = "BORRADOR"
     reference: str = ""
     notes: str = ""
     is_credit_note: bool = False

@@ -30,7 +30,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
         invoice = self.database.list_invoices()[0]
 
         self.assertEqual(invoice.number, "INV/2024/00005")
-        self.assertEqual(invoice.status, "Posted")
+        self.assertEqual(invoice.status, "PUBLICADO")
         self.assertEqual(invoice.untaxed_amount, 3615.00)
         self.assertEqual(invoice.tax_amount, 542.25)
         self.assertEqual(invoice.total, 4157.25)
@@ -90,14 +90,14 @@ class InvoiceDatabaseTests(unittest.TestCase):
         self.database.record_payment(invoice.id, 1000, "Bank", "deposit")
         partially_paid = self.database.get_invoice(invoice.id)
         payments = self.database.list_payments(invoice.id)
-        self.assertEqual(partially_paid.status, "Posted")
+        self.assertEqual(partially_paid.status, "PUBLICADO")
         self.assertEqual(partially_paid.amount_due, 3157.25)
         self.assertEqual(len(payments), 1)
         self.assertEqual(payments[0].reference, "deposit")
 
         self.database.record_payment(invoice.id, 3157.25, "Card", "final")
         paid = self.database.get_invoice(invoice.id)
-        self.assertEqual(paid.status, "Paid")
+        self.assertEqual(paid.status, "PAGADO")
         self.assertEqual(paid.amount_due, 0)
         with self.assertRaises(ValueError):
             self.database.record_payment(invoice.id, 1, "Cash")
@@ -106,12 +106,12 @@ class InvoiceDatabaseTests(unittest.TestCase):
         invoice = self.database.list_invoices()[0]
         self.database.record_payment(invoice.id, invoice.amount_due, "Bank", "full")
         payment = self.database.list_payments(invoice.id)[0]
-        self.assertEqual(self.database.get_invoice(invoice.id).status, "Paid")
+        self.assertEqual(self.database.get_invoice(invoice.id).status, "PAGADO")
 
         self.database.undo_payment(payment.id)
 
         restored = self.database.get_invoice(invoice.id)
-        self.assertEqual(restored.status, "Posted")
+        self.assertEqual(restored.status, "PUBLICADO")
         self.assertEqual(restored.paid_amount, 0)
         self.assertEqual(restored.amount_due, invoice.total)
         self.assertEqual(self.database.list_payments(invoice.id), [])
@@ -131,7 +131,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
         updated_invoice = self.database.get_invoice(invoice.id)
         remaining_payments = self.database.list_payments(invoice.id)
         self.assertEqual(updated_invoice.paid_amount, 500)
-        self.assertEqual(updated_invoice.status, "Posted")
+        self.assertEqual(updated_invoice.status, "PUBLICADO")
         self.assertEqual([payment.id for payment in remaining_payments], [second_payment.id])
 
     def test_credit_note_has_negative_total_and_keeps_source_reference(self) -> None:
@@ -140,7 +140,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
         note = self.database.create_credit_note(source.id)
 
         self.assertTrue(note.is_credit_note)
-        self.assertEqual(note.status, "Draft")
+        self.assertEqual(note.status, "BORRADOR")
         self.assertEqual(note.reference, source.number)
         self.assertEqual(note.total, -source.total)
         self.assertEqual(note.number.split("/")[0], "CN")
@@ -148,7 +148,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
     def test_credit_note_can_be_reversed_into_positive_invoice(self) -> None:
         source = self.database.list_invoices()[0]
         credit_note = self.database.create_credit_note(source.id)
-        credit_note.status = "Posted"
+        credit_note.status = "PUBLICADO"
         self.database.save_invoice(credit_note)
 
         reversal = self.database.create_credit_note(credit_note.id)
@@ -165,7 +165,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
 
         self.database.reset_to_draft(invoice.id)
 
-        self.assertEqual(self.database.get_invoice(invoice.id).status, "Draft")
+        self.assertEqual(self.database.get_invoice(invoice.id).status, "BORRADOR")
 
     def test_draft_invoice_can_be_deleted_but_posted_invoice_cannot(self) -> None:
         draft = Invoice(
@@ -225,7 +225,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
                 customer="Source Customer",
                 invoice_date="2026-01-16",
                 due_date="2026-01-16",
-                status="Posted",
+                status="PUBLICADO",
                 is_credit_note=True,
                 reference=source.number,
                 source_invoice_id=source.id,
@@ -241,7 +241,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.database.get_invoice(source.id)
         preserved_linked = self.database.get_invoice(linked.id)
-        self.assertEqual(preserved_linked.status, "Posted")
+        self.assertEqual(preserved_linked.status, "PUBLICADO")
         self.assertIsNone(preserved_linked.source_invoice_id)
         self.assertEqual(preserved_linked.reference, source.number)
 

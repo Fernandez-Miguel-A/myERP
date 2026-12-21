@@ -108,7 +108,7 @@ def make_arrow_icon() -> str:
 class InvoiceStatusIndicator(QWidget):
     def __init__(self) -> None:
         super().__init__()
-        self._status = "Draft"
+        self._status = "BORRADOR"
         self.setFixedSize(142, 30)
         self.setAccessibleName("Invoice status")
 
@@ -148,7 +148,7 @@ class InvoiceStatusIndicator(QWidget):
         current_path.lineTo(split + tip + gap, midpoint)
         current_path.closeSubpath()
 
-        draft_active = self._status == "Draft"
+        draft_active = self._status == "BORRADOR"
         #p = QPen("#3e41ff")
         #p.setWidth(2)
         painter.setPen(QPen("#3e41ff"))
@@ -167,9 +167,9 @@ class InvoiceStatusIndicator(QWidget):
         painter.drawText(
             QRectF(2, 0, split - 6, height),
             Qt.AlignmentFlag.AlignCenter,
-            "Draft",
+            "BORRADOR",
         )
-        current_status = self._status if self._status != "Draft" else "Posted"
+        current_status = self._status if self._status != "BORRADOR" else "PUBLICADO"
         painter.setPen(QColor("#68707b" if draft_active else "#333943"))
         painter.drawText(
             QRectF(
@@ -797,7 +797,7 @@ class MainWindow(QMainWindow):
         self.invoice_sequence = QLabel("")
         heading.addWidget(self.invoice_sequence)
         heading.addStretch(1)
-        self.payments_button = QPushButton("Payments\n0")
+        self.payments_button = QPushButton("Pagos\n0")
         self.payments_button.setObjectName("anotherprimaryButton")
         self.payments_button.setFixedHeight(45)
         self.payments_button.clicked.connect(self._show_payments)
@@ -821,30 +821,30 @@ class MainWindow(QMainWindow):
         action_row = QHBoxLayout(action_bar)
         action_row.setContentsMargins(8, 4, 8, 4)
         action_row.setSpacing(6)
-        self.print_send_button = QPushButton("Print && Send") ## Escapando caracter '&'
+        self.print_send_button = QPushButton("Imprimir && Enviar") ## Escapando caracter '&'
         self.print_send_button.setObjectName("primaryButton")
         self.print_send_button.setToolTip(
             "Post the invoice and open a print preview. Save it as a PDF to share."
         )
         self.print_send_button.clicked.connect(self._print_and_send)
         action_row.addWidget(self.print_send_button)
-        self.pay_button = QPushButton("Pay")
+        self.pay_button = QPushButton("Pagos")
         self.pay_button.setObjectName("primaryButton")
         self.pay_button.clicked.connect(self._pay_invoice)
         action_row.addWidget(self.pay_button)
-        self.preview_button = QPushButton("Preview")
+        self.preview_button = QPushButton("Vista Previa")
         self.preview_button.setObjectName("actionButton")
         self.preview_button.clicked.connect(self._preview_invoice)
         action_row.addWidget(self.preview_button)
-        self.credit_note_button = QPushButton("Credit Note")
+        self.credit_note_button = QPushButton("Nota de Credito")
         self.credit_note_button.setObjectName("actionButton")
         self.credit_note_button.clicked.connect(self._create_credit_note)
         action_row.addWidget(self.credit_note_button)
-        self.reset_button = QPushButton("Reset to Draft")
+        self.reset_button = QPushButton("Convertir en Borrador")
         self.reset_button.setObjectName("actionButton")
         self.reset_button.clicked.connect(self._reset_to_draft)
         action_row.addWidget(self.reset_button)
-        self.save_button = QPushButton("Save")
+        self.save_button = QPushButton("Guardar")
         self.save_button.setObjectName("actionSaveButton")
         self.save_button.clicked.connect(self._save_current)
         action_row.addWidget(self.save_button)
@@ -873,7 +873,7 @@ class MainWindow(QMainWindow):
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(24, 20, 24, 20)
         card_layout.setSpacing(14)
-        document_type = QLabel("Customer Invoice")
+        document_type = QLabel("Factura del Cliente")
         document_type.setObjectName("muted")
         self.document_type = document_type
         card_layout.addWidget(document_type)
@@ -886,11 +886,11 @@ class MainWindow(QMainWindow):
         details.setVerticalSpacing(9)
         details.setColumnStretch(1, 2)
         details.setColumnStretch(3, 1)
-        customer_label = QLabel("Customer")
+        customer_label = QLabel("Cliente")
         customer_label.setObjectName("muted")
         details.addWidget(customer_label, 0, 0, Qt.AlignmentFlag.AlignTop)
         self.customer_edit = QLineEdit()
-        self.customer_edit.setPlaceholderText("Customer name")
+        self.customer_edit.setPlaceholderText("Nombre de Cliente")
         self.customer_edit.textEdited.connect(self._mark_modify)
         details.addWidget(self.customer_edit, 0, 1)
         date_label = QLabel("Invoice Date")
@@ -900,19 +900,19 @@ class MainWindow(QMainWindow):
         self.invoice_date_edit.dateChanged.connect(self._mark_modify)
         details.addWidget(self.invoice_date_edit, 0, 3)
 
-        address_label = QLabel("Address")
+        address_label = QLabel("Dirección")
         address_label.setObjectName("muted")
         details.addWidget(address_label, 1, 0, Qt.AlignmentFlag.AlignTop)
         self.address_edit = QTextEdit()
-        self.address_edit.setPlaceholderText("Billing address")
+        self.address_edit.setPlaceholderText("Dirección de Envio")
         self.address_edit.setMaximumHeight(78)
         self.address_edit.textChanged.connect(self._mark_modify)
         details.addWidget(self.address_edit, 1, 1)
-        terms_label = QLabel("Payment terms")
+        terms_label = QLabel("Metodos de Pago")
         terms_label.setObjectName("muted")
         details.addWidget(terms_label, 1, 2)
         self.terms_combo = QComboBox()
-        self.terms_combo.addItems(["Immediate", "15 Days", "30 Days", "45 Days"])
+        self.terms_combo.addItems(["Inmediato", "15 Dias", "30 Dias", "45 Dias"])
         self.terms_combo.setCurrentText("30 Days")
         self.terms_combo.setObjectName("WEstilizados")
         self.terms_combo.currentTextChanged.connect(self._payment_terms_changed)
@@ -978,7 +978,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(9)
         self.lines_table = QTableWidget(0, 6)
         self.lines_table.setHorizontalHeaderLabels(
-            ["Product", "Quantity", "Price", "Disc.%", "Taxes", "Amount"]
+            ["Producto", "Cantidad", "Precio", "Dsc.%", "Impuesto", "Importe"]
         )
         self.lines_table.setAlternatingRowColors(True)
         self.lines_table.setSelectionBehavior(
@@ -1026,11 +1026,11 @@ class MainWindow(QMainWindow):
         totals = QGridLayout()
         totals.setHorizontalSpacing(18)
         totals.setVerticalSpacing(5)
-        totals.addWidget(QLabel("Untaxed Amount:"), 0, 0)
+        totals.addWidget(QLabel("Precio Neto:"), 0, 0)
         self.untaxed_amount = QLabel("")
         self.untaxed_amount.setAlignment(Qt.AlignmentFlag.AlignRight)
         totals.addWidget(self.untaxed_amount, 0, 1)
-        totals.addWidget(QLabel("Tax:"), 1, 0)
+        totals.addWidget(QLabel("Impuesto:"), 1, 0)
         self.tax_amount = QLabel("")
         self.tax_amount.setAlignment(Qt.AlignmentFlag.AlignRight)
         totals.addWidget(self.tax_amount, 1, 1)
@@ -1053,21 +1053,21 @@ class MainWindow(QMainWindow):
         form.setVerticalSpacing(14)
         self.reference_edit = QLineEdit()
         self.reference_edit.textEdited.connect(self._mark_modify)
-        form.addRow("Customer Reference", self.reference_edit)
+        form.addRow("Referencia de Clientes", self.reference_edit)
         self.notes_edit = QTextEdit()
         self.notes_edit.setPlaceholderText(
-            "Payment instructions or additional invoice notes"
+            "Instrucciones de pago o notas adicionales en la factura"
         )
         self.notes_edit.setMaximumHeight(130)
         self.notes_edit.textChanged.connect(self._mark_modify)
-        form.addRow("Terms & Notes", self.notes_edit)
+        form.addRow("Terminos & Notas", self.notes_edit)
         self.source_invoice_label = QLabel("—")
-        form.addRow("Credit Note Origin", self.source_invoice_label)
+        form.addRow("Nota de Credito Original", self.source_invoice_label)
         return page
 
     def _build_dashboard_page(self) -> None:
         self.dashboard_page, self.dashboard_layout = self._page_container(
-            "Dashboard", "An overview of your customer invoicing."
+            "Dashboard", "Una revision de Facturas de sus clientes."
         )
         self.pages.addWidget(self.dashboard_page)
 
@@ -1142,14 +1142,14 @@ class MainWindow(QMainWindow):
 
         self.vendors_table = self._data_table(
             [
-                "Supplier",
-                "Contact",
+                "Proveedor",
+                "Contacto",
                 "Email",
-                "Phone",
-                "Tax ID",
-                "Payment Terms",
-                "Currency",
-                "Status",
+                "Telefono",
+                "Clave fiscal",
+                "Condiciones de pago",
+                "Moneda",
+                "Estado",
             ]
         )
         self.vendors_table.setSelectionMode(
@@ -1171,8 +1171,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.vendors_table, 1)
 
         self.vendors_empty_label = QLabel(
-            "No suppliers yet. Add a vendor to keep their business and payment "
-            "details together."
+            "Aún no hay proveedores. Añade un proveedor para gestionar su actividad comercial y sus pagos."
+            "Agrupa los detalles."
         )
         self.vendors_empty_label.setObjectName("muted")
         self.vendors_empty_label.setWordWrap(True)
@@ -1186,10 +1186,10 @@ class MainWindow(QMainWindow):
 
     def _build_reporting_page(self) -> None:
         page, layout = self._page_container(
-            "Reporting", "Invoice totals grouped by status."
+            "Informes", "Total de Facturas agrupados por estado."
         )
         self.reporting_table = self._data_table(
-            ["Status", "Invoices", "Untaxed", "Tax", "Total", "Outstanding"]
+            ["Estado", "Facturas", "Precio Neto", "Impuesto", "Total", "Pendientes"]
         )
         layout.addWidget(self.reporting_table, 1)
         self.reporting_page = page
@@ -1197,26 +1197,26 @@ class MainWindow(QMainWindow):
 
     def _build_configuration_page(self) -> None:
         page, layout = self._page_container(
-            "Configuration", "Company details printed on invoice previews."
+            "Configuracion", "Datos de la empresa impresos en las vistas previas de las facturas."
         )
         form_card = QFrame()
         form_card.setObjectName("pageCard")
         form = QFormLayout(form_card)
         form.setContentsMargins(20, 20, 20, 20)
         self.company_name_edit = QLineEdit(
-            self.database.get_setting("company_name", "My Company")
+            self.database.get_setting("nombre_de_la_compania", "Mi Compania")
         )
         self.company_address_edit = QTextEdit(
-            self.database.get_setting("company_address", "")
+            self.database.get_setting("direccion de la compania", "")
         )
         self.company_address_edit.setMaximumHeight(90)
         self.company_email_edit = QLineEdit(
             self.database.get_setting("company_email", "")
         )
-        form.addRow("Company Name", self.company_name_edit)
-        form.addRow("Address", self.company_address_edit)
+        form.addRow("Nombre de la Compania", self.company_name_edit)
+        form.addRow("Direccion", self.company_address_edit)
         form.addRow("Email", self.company_email_edit)
-        save_button = QPushButton("Save Configuration")
+        save_button = QPushButton("Guardar Configuracion")
         save_button.setObjectName("primaryButton")
         save_button.clicked.connect(self._save_configuration)
         form.addRow("", save_button)
@@ -1581,7 +1581,7 @@ class MainWindow(QMainWindow):
             if widget is not None:
                 widget.deleteLater()
 
-        posted = [invoice for invoice in invoices if invoice.status != "Draft"]
+        posted = [invoice for invoice in invoices if invoice.status != "BORRADOR"]
         total_outstanding = sum(invoice.amount_due for invoice in posted)
         selected_currency = default_Currency
         if hasattr(self, "dashboard_currency_combo"):
@@ -1592,20 +1592,20 @@ class MainWindow(QMainWindow):
         
         cards.addWidget(
             self._stat_card(
-                "Posted", str(sum(invoice.status in ("Posted", ) for invoice in invoices))
+                "PUBLICADO", str(sum(invoice.status in ("PUBLICADO", ) for invoice in invoices))
             )
         )
         cards.addWidget(
             self._stat_card(
-                "Paid", str(sum(invoice.status in ("Paid", ) for invoice in invoices))
+                "PAGADO", str(sum(invoice.status in ("PAGADO", ) for invoice in invoices))
             )
         )
         cards.addWidget(
             self._stat_card(
-                "Draft", str(sum(invoice.status in ("Draft", ) for invoice in invoices))
+                "BORRADOR", str(sum(invoice.status in ("BORRADOR", ) for invoice in invoices))
             )
         )
-        ## "Posted", str(sum(invoice.status in ("Posted", "Paid") for invoice in invoices))
+        ## "PUBLICADO", str(sum(invoice.status in ("PUBLICADO", "PAGADO") for invoice in invoices))
         print(f"_refresh_dashboard:: {len(invoices)}\n\n")
         
 
@@ -1687,7 +1687,7 @@ class MainWindow(QMainWindow):
                 },
             )
             entry["count"] = int(entry["count"]) + 1
-            if invoice.status != "Draft":
+            if invoice.status != "BORRADOR":
                 balances = entry["outstanding"]
                 if isinstance(balances, defaultdict):
                     balances[invoice.currency] += invoice.amount_due
@@ -1733,7 +1733,7 @@ class MainWindow(QMainWindow):
         groups: dict[str, list[Invoice]] = defaultdict(list)
         for invoice in invoices:
             groups[invoice.status].append(invoice)
-        statuses = ["Draft", "Posted", "Paid"]
+        statuses = ["BORRADOR", "PUBLICADO", "PAGADO"]
         self.reporting_table.setRowCount(len(statuses))
         for row, status in enumerate(statuses):
             entries = groups[status]
@@ -1786,10 +1786,10 @@ class MainWindow(QMainWindow):
     def _show_invoice(self, invoice: Invoice) -> None:
         self._loading = True
         self.current_invoice = copy.deepcopy(invoice)
-        self.invoice_number.setText(invoice.number or "New Invoice")
-        self.invoice_sequence.setText(invoice.number or "New Invoice")
+        self.invoice_number.setText(invoice.number or "Nueva Factura")
+        self.invoice_sequence.setText(invoice.number or "Nueva Factura")
         self.document_type.setText(
-            "Credit Note" if invoice.is_credit_note else "Customer Invoice"
+            "Nota de Credito" if invoice.is_credit_note else "Factura del Cliente"
         )
         self.customer_edit.setText(invoice.customer)
         self.address_edit.setPlainText(invoice.address)
@@ -1859,7 +1859,7 @@ class MainWindow(QMainWindow):
             for editor in (quantity, price, discount, tax):
                 editor.valueChanged.connect(self._line_changed)
             self.lines_table.setRowHeight(row, 80) ### aqui
-        self._set_invoice_editable(self.current_invoice.status == "Draft")
+        self._set_invoice_editable(self.current_invoice.status == "BORRADOR")
 
     @staticmethod
     def _number_editor(value: float, maximum: float, decimals: int) -> QDoubleSpinBox:
@@ -1875,7 +1875,7 @@ class MainWindow(QMainWindow):
         self._update_totals()
 
     def _mark_modify(self, *_args: object) -> None:
-        if not self._loading and self.current_invoice.status == "Draft":
+        if not self._loading and self.current_invoice.status == "BORRADOR":
             self._was_modify = True
             self.save_button.setEnabled(True)
             self.eliminar_button.setText("Descartar")
@@ -1964,22 +1964,22 @@ class MainWindow(QMainWindow):
     def _update_invoice_actions(self) -> None:
         status = self.current_invoice.status
         self.credit_note_button.setText(
-            "Reverse Credit Note"
+            "Anular nota de crédito"
             if self.current_invoice.is_credit_note
-            else "Credit Note"
+            else "Nota de Credito"
         )
         self.status_badge.set_status(status)
-        self.pay_button.setEnabled(status == "Posted" and self.current_invoice.amount_due > 0)
+        self.pay_button.setEnabled(status == "PUBLICADO" and self.current_invoice.amount_due > 0)
 
         self.credit_note_button.setEnabled(
             self.current_invoice.id is not None
-            and status in ("Posted", "Paid")
+            and status in ("PUBLICADO", "PAGADO")
         )
-        self.reset_button.setEnabled(status == "Posted")
-        self.save_button.setEnabled(status == "Draft")
-        ####self.eliminar_button.setEnabled(status == "Draft") ## aqui. Necesita revision
+        self.reset_button.setEnabled(status == "PUBLICADO")
+        self.save_button.setEnabled(status == "BORRADOR")
+        ####self.eliminar_button.setEnabled(status == "BORRADOR") ## aqui. Necesita revision
         self.eliminar_button.setText("Descartar" if self._was_modify else "Eliminar")
-        self._set_invoice_editable(status == "Draft")
+        self._set_invoice_editable(status == "BORRADOR")
 
     def _update_record_navigation(self) -> None:
         ids = [invoice.id for invoice in self.database.list_invoices()]
@@ -1989,7 +1989,7 @@ class MainWindow(QMainWindow):
             if self.current_invoice.id is not None
             else []
         )
-        self.payments_button.setText(f"Payments\n{len(payments)}")
+        self.payments_button.setText(f"Pagos\n{len(payments)}")
         self.payments_button.setEnabled(bool(len(payments)))
 
         ## self.payments_button.setEnabled(self.current_invoice.id is not None) ## aqui
@@ -2030,7 +2030,7 @@ class MainWindow(QMainWindow):
                 self, "Product required", "Add at least one product to the invoice."
             )
             return False
-        invoice.status = "Posted"
+        invoice.status = "PUBLICADO"
         try:
             self.database.save_invoice(invoice)
         except (ValueError, sqlite3.Error) as error:
@@ -2056,7 +2056,7 @@ class MainWindow(QMainWindow):
                 due_date=due.toString("d-M-yyyy"),
                 payment_terms="30 Days",
                 currency=default_Currency,
-                status="Draft",
+                status="BORRADOR",
                 lines=[InvoiceLine()],
             )
         )
@@ -2064,7 +2064,7 @@ class MainWindow(QMainWindow):
 
     def _elim_invoice(self) -> None:
         invoice = self.current_invoice
-        ####if invoice.status != "Draft":
+        ####if invoice.status != "BORRADOR":
         ####    return
         if self._was_modify:
             self.eliminar_button.setText("Eliminar")
@@ -2191,7 +2191,7 @@ class MainWindow(QMainWindow):
     def _post_current(self) -> bool:
         if not self._save_current():
             return False
-        if self.current_invoice.status == "Draft":
+        if self.current_invoice.status == "BORRADOR":
             try:
                 self.database.post_invoice(self.current_invoice.id) # Modifico el 'status'
             except (ValueError, sqlite3.Error) as error:
@@ -2207,7 +2207,7 @@ class MainWindow(QMainWindow):
             self.obj_correo._task = None
         except (AttributeError, NameError) as e:
             pass
-        if self.current_invoice.status == "Draft":
+        if self.current_invoice.status == "BORRADOR":
             q = QMessageBox.question(
                 self,
                 "Actualizando Campos",
@@ -2284,7 +2284,7 @@ class MainWindow(QMainWindow):
         """
 
     def _pay_invoice(self) -> None:
-        if self.current_invoice.id is None or self.current_invoice.status != "Posted":
+        if self.current_invoice.id is None or self.current_invoice.status != "PUBLICADO":
             return
         dialog = QDialog(self)
         dialog.setWindowTitle("Register Payment")
@@ -2446,8 +2446,8 @@ class MainWindow(QMainWindow):
             return
         answer = QMessageBox.question(
             self,
-            "Reset to Draft",
-            "Reset this posted invoice to draft?",
+            "Reset to BORRADOR",
+            "Reset this posted invoice to BORRADOR?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             defaultButton=QMessageBox.StandardButton.No
         )
