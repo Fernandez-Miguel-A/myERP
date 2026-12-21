@@ -131,11 +131,15 @@ class InvoiceStatusIndicator(QWidget):
         split = int(self.width()/2-gap) ## else 53
         midpoint = height / 2
 
-        active = QColor("#62b9b3") ## "#62b9b3" if def else "#017E84"
         negro_tex = QColor("#333943")
+        active_border = QColor("#62b9b3") ## "#62b9b3" if def else "#017E84"
         inactive_border = QColor("#e9ebee")#### "#36a28e"
         inactive_fill = QColor("#e9ebee")
-        active_fill = QColor("#e9ebee")#### "#36a28e" o "#749eff"
+        active_fill = QColor("#f0fff1")#### "#f0fff1" o "#36a28e" o "#749eff"
+
+        _fondo = QColor("#fff1f0")
+        _borde = QColor("#e8b7b2")
+        _red_tex = QColor("#a94646")
 
         draft_path = QPainterPath()
         draft_path.moveTo(0.5, 0.5)
@@ -155,21 +159,21 @@ class InvoiceStatusIndicator(QWidget):
 
         draft_active = self._status == "BORRADOR"
         painter.setPen(QPen("#36a28e"))#### "#36a28e" o "#3e41ff". "verde_marino" o "azul"
-        painter.setBrush(active_fill if draft_active else inactive_fill)
+        painter.setBrush(_fondo if draft_active else inactive_fill)
         painter.drawPath(draft_path)
         painter.setBrush(inactive_fill if draft_active else active_fill)
         painter.drawPath(current_path)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(active if draft_active else inactive_border, 2))
+        painter.setPen(QPen(_borde if draft_active else inactive_border, 2))
         painter.drawPath(draft_path)
-        painter.setPen(QPen(inactive_border if draft_active else active, 2))
+        painter.setPen(QPen(inactive_border if draft_active else active_border, 2))
         painter.drawPath(current_path)
 
 
         if draft_active:
             painter.setFont(font)
-        painter.setPen(active if draft_active else negro_tex)
+        painter.setPen(_red_tex if draft_active else negro_tex)
         painter.drawText(
             QRectF(2, 0, split - 6, height),
             Qt.AlignmentFlag.AlignCenter,
@@ -181,7 +185,7 @@ class InvoiceStatusIndicator(QWidget):
         if not draft_active:
             painter.setFont(font)
         current_status = self._status if self._status != "BORRADOR" else "PUBLICADO"
-        painter.setPen(negro_tex if draft_active else active)
+        painter.setPen(negro_tex if draft_active else active_border)
         painter.drawText(
             QRectF(
                 split + tip + gap,
