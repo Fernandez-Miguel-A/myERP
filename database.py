@@ -54,7 +54,7 @@ class InvoiceDatabase:
                     due_date TEXT NOT NULL,
                     payment_terms TEXT NOT NULL DEFAULT '30 Days',
                     currency TEXT NOT NULL DEFAULT 'EUR',
-                    status TEXT NOT NULL DEFAULT 'Draft',
+                    status TEXT NOT NULL DEFAULT 'BORRADOR',
                     reference TEXT NOT NULL DEFAULT '',
                     notes TEXT NOT NULL DEFAULT '',
                     is_credit_note INTEGER NOT NULL DEFAULT 0,
@@ -121,7 +121,7 @@ class InvoiceDatabase:
                 "",
                 "08-11-2024",
                 "08-12-2024",
-                "30 Days",
+                "30 Dias",
                 "EUR",
                 "Posted",
                 "Please reference invoice number INV/2024/00005 during the payment.",
@@ -314,20 +314,20 @@ class InvoiceDatabase:
     def post_invoice(self, invoice_id: int) -> None:
         with self._connection() as connection:
             cursor = connection.execute(
-                "UPDATE invoices SET status = 'Posted' WHERE id = ? AND status = 'Draft'",
+                "UPDATE invoices SET status = 'PUBLICADO' WHERE id = ? AND status = 'BORRADOR'",
                 (invoice_id,),
             )
             if cursor.rowcount != 1:
-                raise ValueError("Only draft invoices can be posted.")
+                raise ValueError("Only draft invoices can be PUBLICADO.")
 
     def reset_to_draft(self, invoice_id: int) -> None:
         with self._connection() as connection:
             cursor = connection.execute(
-                "UPDATE invoices SET status = 'Draft' WHERE id = ? AND status <> 'Paid'", ####  AND status = 'Posted'
+                "UPDATE invoices SET status = 'BORRADOR' WHERE id = ? AND status <> 'PAGADO'", ####  AND status = 'PUBLICADO'
                 (invoice_id,),
             )
             if cursor.rowcount != 1:
-                raise ValueError("Only posted, unpaid invoices can be reset to draft.")
+                raise ValueError("Only PUBLICADO, unpaid invoices can be reset to draft.")
 
     def delete_invoice(self, invoice_id: int) -> None:
         self._delete_invoice(invoice_id, unlink_linked=False)
@@ -365,7 +365,7 @@ class InvoiceDatabase:
             ).fetchone()
             if row is None:
                 raise KeyError(f"Invoice {invoice_id} does not exist")
-            if row["status"] != "Draft":
+            if row["status"] != "BORRADOR":
                 raise ValueError("Only draft invoices can be deleted.")
 
             linked_invoices = connection.execute(
@@ -434,7 +434,7 @@ class InvoiceDatabase:
             ).fetchone()
             if row is None:
                 raise KeyError(f"Invoice {invoice_id} does not exist")
-            if row["status"] != "Posted":
+            if row["status"] != "PUBLICADO":
                 raise ValueError("Payments can only be recorded for posted invoices.")
             if amount <= 0:
                 raise ValueError("The payment amount must be greater than zero.")
@@ -451,7 +451,7 @@ class InvoiceDatabase:
                 (invoice_id, amount, method, FECHA, reference.strip()),
             )
             paid_amount = round(row["paid_amount"] + amount, 2)
-            status = "Paid" if paid_amount >= invoice.total else "Posted"
+            status = "PAGADO" if paid_amount >= invoice.total else "PUBLICADO"
             connection.execute(
                 "UPDATE invoices SET paid_amount = ?, status = ? WHERE id = ?",
                 (paid_amount, status, invoice_id),
@@ -503,10 +503,10 @@ class InvoiceDatabase:
             paid_amount = round(row["paid_amount"] - row["amount"], 2)
             if paid_amount < 0:
                 raise ValueError("Undoing this payment would make the paid amount negative.")
-            if row["status"] == "Draft":
-                status = "Draft"
+            if row["status"] == "BORRADOR":
+                status = "BORRADOR"
             else:
-                status = "Paid" if paid_amount >= invoice.total else "Posted"
+                status = "PAGADO" if paid_amount >= invoice.total else "PUBLICADO"
 
             connection.execute("DELETE FROM payments WHERE id = ?", (payment_id,))
             connection.execute(
@@ -516,7 +516,7 @@ class InvoiceDatabase:
 
     def create_credit_note(self, invoice_id: int) -> Invoice:
         source = self.get_invoice(invoice_id)
-        if source.status == "Draft":
+        if source.status == "BORRADOR":
             raise ValueError(
                 "Post the source document before creating a credit note or reversal."
             )
