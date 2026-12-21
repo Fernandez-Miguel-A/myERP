@@ -85,7 +85,7 @@ class Vendor:
     phone: str = ""
     tax_id: str = ""
     address: str = ""
-    payment_terms: str = "30 Days"
+    payment_terms: str = "30 Dias"
     currency: str = default_Currency
     notes: str = ""
     is_active: bool = True

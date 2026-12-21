@@ -908,12 +908,12 @@ class MainWindow(QMainWindow):
         self.address_edit.setMaximumHeight(78)
         self.address_edit.textChanged.connect(self._mark_modify)
         details.addWidget(self.address_edit, 1, 1)
-        terms_label = QLabel("Metodos de Pago")
+        terms_label = QLabel("Condiciones de Pago")
         terms_label.setObjectName("muted")
         details.addWidget(terms_label, 1, 2)
         self.terms_combo = QComboBox()
         self.terms_combo.addItems(["Inmediato", "15 Dias", "30 Dias", "45 Dias"])
-        self.terms_combo.setCurrentText("30 Days")
+        self.terms_combo.setCurrentText("30 Dias")
         self.terms_combo.setObjectName("WEstilizados")
         self.terms_combo.currentTextChanged.connect(self._payment_terms_changed)
         details.addWidget(self.terms_combo, 1, 3)
@@ -1470,7 +1470,7 @@ class MainWindow(QMainWindow):
         address.setPlaceholderText("Street, city, region and country")
         address.setMaximumHeight(82)
         payment_terms = QComboBox()
-        payment_terms.addItems(["Immediate", "15 Days", "30 Days", "45 Days"])
+        payment_terms.addItems(["Inmediato", "15 Dias", "30 Dias", "45 Dias"])
         payment_terms.setObjectName("WEstilizados")
         currency = QComboBox()
         currency.addItems(list(CURRENCY_SYMBOLS))
@@ -2054,7 +2054,7 @@ class MainWindow(QMainWindow):
             Invoice(
                 invoice_date=today.toString("d-M-yyyy"),
                 due_date=due.toString("d-M-yyyy"),
-                payment_terms="30 Days",
+                payment_terms="30 Dias",
                 currency=default_Currency,
                 status="BORRADOR",
                 lines=[InvoiceLine()],

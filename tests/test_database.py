@@ -287,7 +287,7 @@ class InvoiceDatabaseTests(unittest.TestCase):
             phone="+1 555 0100",
             tax_id="NW-1024",
             address="12 Market Street\nSpringfield",
-            payment_terms="45 Days",
+            payment_terms="45 Dias",
             currency="USD",
             notes="Deliveries before noon",
         )

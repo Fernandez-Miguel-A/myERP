@@ -6,7 +6,7 @@ CURRENCY_SYMBOLS = {
     "ARGs": ["$", 1724.0],
 }
 default_Currency = "EUR"
-TERM_DAYS = {"Immediate": 0, "15 Days": 15, "30 Days": 30, "45 Days": 45}
+TERM_DAYS = {"Inmediato": 0, "15 Dias": 15, "30 Dias": 30, "45 Dias": 45}
 
 
 def money(amount: float, currency: str) -> str:
