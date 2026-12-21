@@ -506,7 +506,7 @@ class MainWindow(QMainWindow):
                 background: #ffffff;
                 border: 1px solid #e1e4e8;
                 gridline-color: #e7e9ed;
-                selection-background-color: #f0eaf0;
+                selection-background-color: #714b67; /* 1° def: #f0eaf0, other: #714b67 */
             }
             QHeaderView::section {
                 background: #fbfbfc;
