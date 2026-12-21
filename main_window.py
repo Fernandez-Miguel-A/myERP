@@ -2326,12 +2326,12 @@ class MainWindow(QMainWindow):
 
         currency.currentTextChanged.connect(update_amount_currency)
         method = QComboBox()
-        method.addItems(["Bank", "Cash", "Card"])
+        method.addItems(["Transferencia", "Efectivo", "Tarjeta"])
         reference = QLineEdit()
-        form.addRow("Amount", amount)
-        form.addRow("Currency", currency)
-        form.addRow("Payment Method", method)
-        form.addRow("Reference", reference)
+        form.addRow("Cantidad", amount)
+        form.addRow("Moneda", currency)
+        form.addRow("Metodo de Pago", method)
+        form.addRow("Referencia", reference)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel
@@ -2367,7 +2367,7 @@ class MainWindow(QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle(f"Payments · {self.current_invoice.number}")
         layout = QVBoxLayout(dialog)
-        table = self._data_table(["Date", "Method", "Reference", "Amount"])
+        table = self._data_table(["Fecha", "Metodo de Pago", "Referencia", "Cantidad"])
         table.setRowCount(len(payments))
         for row, payment in enumerate(payments):
             self._set_cell(table, row, 0, payment.payment_date)

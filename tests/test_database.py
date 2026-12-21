@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ..database import DEFAULT_DATABASE_PATH, InvoiceDatabase
-from ..models import Invoice, InvoiceLine, Vendor
+from database import DEFAULT_DATABASE_PATH, InvoiceDatabase
+from models import Invoice, InvoiceLine, Vendor
 
 
 class InvoiceDatabaseTests(unittest.TestCase):
