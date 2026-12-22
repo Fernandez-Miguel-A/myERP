@@ -60,6 +60,7 @@ from pages import DashboardPage, ProductPage
 
 from ui_files.get_api_key import Ui_Dialog
 from ui_files.nuevo_CORREO import Ui_Correo
+from _MSJ import Informacion_msj
 import keyring
 
 
@@ -252,7 +253,7 @@ class MainWindow(QMainWindow):
         if self.__clave_app is None:
             QMessageBox.information(self, "Api_key", "No se cargo ninguna Api_key para esta sesion")
             return
-        self.obj_correo = _Correo(self)
+        self.obj_correo = _Correo(self, self.pages)
         self.obj_correo.setClave_de_app(self.__clave_app)
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
         self.obj_correo.insertPlainText(self._actividad)
@@ -1323,6 +1324,11 @@ class MainWindow(QMainWindow):
 
         if index == 0:
             self.setKey()
+        elif index == 7:
+            self.msj_ok = Informacion_msj(None, "Widget Elegido", 2)
+            esquina = self.pages.mapToGlobal(self.pages.rect().topRight())
+            self.msj_ok.setPos(esquina)
+            self.msj_ok.show()
         elif index == 2:
             self.nuevo_correo()
 

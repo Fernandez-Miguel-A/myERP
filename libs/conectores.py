@@ -2,6 +2,8 @@ import smtplib, ssl
 from email.message import EmailMessage
 from pathlib import Path
 
+from _MSJ import Informacion_msj
+
 def enviar_correo(host, puerto, usuario, clave, destinatario, asunto, cuerpo, adjunto=None):
     msg = EmailMessage()
     msg["From"] = usuario
@@ -52,16 +54,19 @@ class EnvioTask(QRunnable):
 
 class _Correo(QDialog):
     """docstring for _Correo"""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, wid_border=None):
         super(_Correo, self).__init__(parent)
         self.ui = Ui_Correo()
         self.ui.setupUi(self)
+        self.wid_border = wid_border
         self._task = None
         self._clave_app = None
 
         self.accepted.connect(lambda: self.crear_msg(self.ui.l_edit_dest.text(),
             self.ui.l_edit_asunto.text(), self.ui.t_edit_msj.toHtml())
         )
+        self.msj_ok = Informacion_msj(None, "Correo enviado", 0)
+        self.msj_error = Informacion_msj(None, "", 1)
 
         ####self.show()
     def moveCursor(self, cur) -> None:
@@ -83,5 +88,9 @@ class _Correo(QDialog):
     def crear_msg(self, dest, asunto, cuerpo):
         self._task = EnvioTask(host="smtp.gmail.com", puerto=587, usuario="myerp.myapp.2026@gmail.com", clave=self._clave_app,
                                destinatario=dest, asunto=asunto, cuerpo=cuerpo)
-        self._task.senales.ok.connect(lambda: QMessageBox.information(self, "Listo", "Correo enviado"))
-        self._task.senales.error.connect(lambda m: QMessageBox.critical(self, "Error", m))
+        self._task.senales.ok.connect(lambda: (self.msj_ok.setPos(self.wid_border.mapToGlobal(self.wid_border.rect().topRight())), 
+            self.msj_ok.show())
+        )
+        self._task.senales.error.connect(lambda m: (self.msj_error.setPos(self.wid_border.mapToGlobal(self.wid_border.rect().topRight())), 
+            self.msj_error.setText(m), self.msj_error.show())
+        )
