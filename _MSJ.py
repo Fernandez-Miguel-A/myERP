@@ -3,7 +3,7 @@ import sys, os
 
 from PySide6.QtWidgets import QApplication, QDialog, QGraphicsDropShadowEffect
 from PySide6.QtGui import QPixmap, QColor
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 
 from ui_files._msj_flota_v2_ui import Ui_Msj_flotante
 
@@ -30,6 +30,10 @@ class Informacion_msj(QDialog):
         sombra.setOffset(0, 2)
         sombra.setColor(QColor(0, 0, 0, 45))
         self.ui.card.setGraphicsEffect(sombra)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(2000, self.accept)  # 2000 ms = 2 s
 
     def setText(self, texto: str):
         self.ui.l_msj.setText(texto)
