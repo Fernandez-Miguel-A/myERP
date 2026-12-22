@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file '_msj_flota_v2_ui.ui'
+## Form generated from reading UI file '_msj_flota_v2.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.1
 ##
@@ -23,6 +23,48 @@ class Ui_Msj_flotante(object):
         if not Msj_flotante.objectName():
             Msj_flotante.setObjectName(u"Msj_flotante")
         Msj_flotante.resize(344, 76)
+        Msj_flotante.setStyleSheet(u"QDialog {\n"
+"    background: transparent;\n"
+"}\n"
+"\n"
+"QFrame#card {\n"
+"    background-color: #ffffff;\n"
+"    border: 1px solid #e3e3e3;\n"
+"    border-radius: 16px;\n"
+"}\n"
+"\n"
+"QLabel#l_msj {\n"
+"    background: transparent;\n"
+"    color: #0d0d0d;\n"
+"    font-family: \"Segoe UI\", \"Helvetica Neue\", Arial;\n"
+"    font-size: 15px;\n"
+"    font-weight: 600;\n"
+"}\n"
+"\n"
+"QLabel#icono {\n"
+"    background: transparent;\n"
+"}\n"
+"\n"
+"QPushButton#btn_exit {\n"
+"    background-color: transparent;\n"
+"    border: none;\n"
+"    border-radius: 8px;\n"
+"    color: #4a4a4a;\n"
+"    font-family: \"Segoe UI\", Arial;\n"
+"    font-size: 22px;\n"
+"    font-weight: 300;\n"
+"    padding: 0px 0px 3px 0px;\n"
+"}\n"
+"\n"
+"QPushButton#btn_exit:hover {\n"
+"    background-color: #f0f0f0;\n"
+"    color: #0d0d0d;\n"
+"}\n"
+"\n"
+"QPushButton#btn_exit:pressed {\n"
+"    background-color: #e4e4e4;\n"
+"}\n"
+"")
         self.card = QFrame(Msj_flotante)
         self.card.setObjectName(u"card")
         self.card.setGeometry(QRect(8, 8, 328, 60))
@@ -47,48 +89,6 @@ class Ui_Msj_flotante(object):
 
     def retranslateUi(self, Msj_flotante):
         Msj_flotante.setWindowTitle(QCoreApplication.translate("Msj_flotante", u"Dialog", None))
-        Msj_flotante.setStyleSheet(QCoreApplication.translate("Msj_flotante", u"QDialog {\n"
-"    background: transparent;\n"
-"}\n"
-"\n"
-"QFrame#card {\n"
-"    background-color: #ffffff;\n"
-"    border: 1px solid #e3e3e3;\n"
-"    border-radius: 16px;\n"
-"}\n"
-"\n"
-"QLabel#l_msj {\n"
-"    background: transparent;\n"
-"    color: #0d0d0d;\n"
-"    font-family: \"Segoe UI\", \"Helvetica Neue\", Arial;\n"
-"    font-size: 15px;\n"
-"    font-weight: 600;\n"
-"}\n"
-"\n"
-"QLabel#l_msj {\n"
-"    background: transparent;\n"
-"}\n"
-"\n"
-"QPushButton#btn_exit {\n"
-"    background-color: transparent;\n"
-"    border: none;\n"
-"    border-radius: 8px;\n"
-"    color: #4a4a4a;\n"
-"    font-family: \"Segoe UI\", Arial;\n"
-"    font-size: 22px;\n"
-"    font-weight: 300;\n"
-"    padding: 0px 0px 3px 0px;\n"
-"}\n"
-"\n"
-"QPushButton#btn_exit:hover {\n"
-"    background-color: #f0f0f0;\n"
-"    color: #0d0d0d;\n"
-"}\n"
-"\n"
-"QPushButton#btn_exit:pressed {\n"
-"    background-color: #e4e4e4;\n"
-"}\n"
-"", None))
         self.icono.setText("")
         self.l_msj.setText(QCoreApplication.translate("Msj_flotante", u"Factura eliminada", None))
         self.btn_exit.setText(QCoreApplication.translate("Msj_flotante", u"\u00d7", None))

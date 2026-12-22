@@ -14,7 +14,7 @@
    <string>Dialog</string>
   </property>
   <property name="styleSheet">
-   <string>QDialog {
+   <string notr="true">QDialog {
     background: transparent;
 }
 
@@ -24,7 +24,7 @@ QFrame#card {
     border-radius: 16px;
 }
 
-QLabel#label {
+QLabel#l_msj {
     background: transparent;
     color: #0d0d0d;
     font-family: &quot;Segoe UI&quot;, &quot;Helvetica Neue&quot;, Arial;
@@ -36,7 +36,7 @@ QLabel#icono {
     background: transparent;
 }
 
-QPushButton#pushButton {
+QPushButton#btn_exit {
     background-color: transparent;
     border: none;
     border-radius: 8px;
@@ -47,12 +47,12 @@ QPushButton#pushButton {
     padding: 0px 0px 3px 0px;
 }
 
-QPushButton#pushButton:hover {
+QPushButton#btn_exit:hover {
     background-color: #f0f0f0;
     color: #0d0d0d;
 }
 
-QPushButton#pushButton:pressed {
+QPushButton#btn_exit:pressed {
     background-color: #e4e4e4;
 }
 </string>
