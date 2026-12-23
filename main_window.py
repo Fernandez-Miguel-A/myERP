@@ -46,6 +46,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QPixmap
 
+from html import escape
+
 if __package__:
     from .database import InvoiceDatabase
     from .models import Invoice, InvoiceLine, Vendor
@@ -258,7 +260,9 @@ class MainWindow(QMainWindow):
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
         self.obj_correo.insertPlainText(self._actividad)
         self.obj_correo.insertPlainText("\n\n")
-        self.obj_correo.insertPlainText(self._reportes)
+        #self.obj_correo.insertPlainText(self._reportes)
+        html0 = self.convertTable(self._reportes)
+        self.obj_correo.insertHtml(html0)
         self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
@@ -267,6 +271,143 @@ class MainWindow(QMainWindow):
     def clearMsj(self):
         self.obj_correo._task = None
 
+    def convertTable(self, texto:str) -> str:
+        """Convierte un texto con campos separados por '|' en una tabla HTML.
+
+        La primera línea son los títulos y cada línea siguiente es un ítem.
+        """
+        # Separa en líneas, ignorando las vacías
+        filas = [
+            [campo.strip() for campo in linea.split("|")]
+            for linea in texto.splitlines()
+            if linea.strip()
+        ]
+        if not filas:
+            return ""
+
+        titulos, *items = filas
+        columnas = max(len(fila) for fila in filas)
+
+        def crear_fila(campos, etiqueta):
+            # Completa con celdas vacías si faltan campos
+            campos = campos + [""] * (columnas - len(campos))
+            celdas = "".join(
+                f'<{etiqueta} align="left">{escape(c)}</{etiqueta}>'
+                for c in campos
+            )
+            return f"<tr>{celdas}</tr>"
+
+        encabezado = crear_fila(titulos, "th")
+        cuerpo = "".join(crear_fila(item, "td") for item in items)
+
+        return f"""
+        <style>
+            th, td {{ color: #000000; }}
+            th {{ background-color: #f2f2f2; }}
+            td {{ background-color: #ffffff; }}
+        </style>
+        <table width="100%" border="1" cellspacing="0" cellpadding="8"
+               style="border-collapse: collapse; border-color: #222222; border-style: solid;">
+            <thead>{encabezado}</thead>
+            <tbody>{cuerpo}</tbody>
+        </table>
+        """
+
+        html1 = """
+<table>
+  <thead>
+    <tr>
+      <th>Producto</th>
+      <th>Precio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Café</td>
+      <td>$3.500</td>
+    </tr>
+    <tr>
+      <td>Medialuna</td>
+      <td>$1.200</td>
+    </tr>
+  </tbody>
+</table>
+            """
+        self.obj_correo.insertHtml(html1)
+        html2 = """
+<table class="tabla-separadores">
+  <thead>
+    <tr>
+      <th>Producto</th>
+      <th>Precio</th>
+      <th>Stock</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Teclado</td>
+      <td>$45.000</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>Mouse</td>
+      <td>$22.000</td>
+      <td>30</td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+  .tabla-separadores {
+    width: 100%;
+    border-collapse: collapse; /* Une los bordes en una sola línea */
+    border: 2px solid #222;
+  }
+
+  .tabla-separadores th,
+  .tabla-separadores td {
+    border: 1px solid #222; /* Separadores verticales y horizontales */
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  .tabla-separadores th {
+    background-color: #f2f2f2;
+  }
+</style>
+        """
+        self.obj_correo.insertHtml(html2)
+        html3 = """
+<style>
+    th, td { color: #000000; }
+    th { background-color: #f2f2f2; }
+    td { background-color: #ffffff; }
+</style>
+
+<table width="100%" border="1" cellspacing="0" cellpadding="8"
+       style="border-collapse: collapse; border-color: #222222; border-style: solid;">
+    <thead>
+        <tr>
+            <th align="left">Producto</th>
+            <th align="left">Precio</th>
+            <th align="left">Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Teclado</td>
+            <td>$45.000</td>
+            <td>12</td>
+        </tr>
+        <tr>
+            <td>Mouse</td>
+            <td>$22.000</td>
+            <td>30</td>
+        </tr>
+    </tbody>
+</table>
+        """
+        self.obj_correo.insertHtml(html3)
 
     def setKey(self):
         self.obj = QDialog(self)

@@ -75,6 +75,9 @@ class _Correo(QDialog):
     def insertPlainText(self, texto: str) -> None:
         self.ui.t_edit_msj.insertPlainText(texto)
 
+    def insertHtml(self, texto:str) -> None:
+        self.ui.t_edit_msj.insertHtml(texto)
+
     def set_text(self, s:str) -> None:
         self.ui.t_edit_msj.setPlainText(s)
 
