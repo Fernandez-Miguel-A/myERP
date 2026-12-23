@@ -212,8 +212,8 @@ class MainWindow(QMainWindow):
         self.obj = None         #### necesaria para interactuar con 'keyring'.
         self.__clave_app = None #### idem anterior.
         self.obj_correo = None
-        self._actividad = ""
-        self._reportes = ""
+        self._lista_actividad = ""
+        self._tabla_reportes = ""
 
         self._page_names = [
             "Inicio",
@@ -258,10 +258,10 @@ class MainWindow(QMainWindow):
         self.obj_correo = _Correo(self, self.pages)
         self.obj_correo.setClave_de_app(self.__clave_app)
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
-        self.obj_correo.insertPlainText(self._actividad)
+        self.obj_correo.insertPlainText(self._lista_actividad)
         self.obj_correo.insertPlainText("\n\n")
-        #self.obj_correo.insertPlainText(self._reportes)
-        html0 = self.convertTable(self._reportes)
+        #self.obj_correo.insertPlainText(self._tabla_reportes)
+        html0 = self.convertTable(self._tabla_reportes)
         self.obj_correo.insertHtml(html0)
         self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
@@ -1295,10 +1295,10 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.inicio)
 
     def limpiar_actividad(self) -> None:
-        self._actividad = ""
+        self._lista_actividad = ""
 
     def agregar_actividad(self, string: str) -> None:
-        self._actividad += string+"\n"
+        self._lista_actividad += string+"\n"
 
     def main_list_vendors(self) -> list:
         return self.database.list_vendors()
@@ -1794,10 +1794,10 @@ class MainWindow(QMainWindow):
                 valores.append(item.text() if item else "")  # item puede ser None
             lineas.append(" | ".join(valores))
 
-        self._reportes += "\n".join(lineas)
+        self._tabla_reportes += "\n".join(lineas)
 
     def _refresh_reporting(self, invoices: list[Invoice]) -> None:
-        self._reportes = ""
+        self._tabla_reportes = ""
         groups: dict[str, list[Invoice]] = defaultdict(list)
         for invoice in invoices:
             groups[invoice.status].append(invoice)
