@@ -106,6 +106,24 @@ def make_arrow_icon() -> str:
     pm.save(path, "PNG")
     return path.replace("\\", "/")
 
+def make_spin_arrow_icon(up: bool= True) -> str:
+    """Genera la flechita (8x4 px, escalonada como en la referencia) y devuelve su ruta."""
+    pm = QPixmap(8, 4)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(COLOR_ARROW))
+    # filas de 8, 6, 4 y 2 px de ancho, igual que en la imagen
+    _state = [2, 4, 6, 8] if up else [8, 6, 4, 2]
+    for row, w in enumerate(_state):
+        p.drawRect((8 - w) // 2, row, w, 1)
+    p.end()
+
+    name = f"spin_arrow_{'up' if up else 'down'}.png"
+    path = os.path.join(tempfile.gettempdir(), name)
+    pm.save(path, "PNG")
+    return path.replace("\\", "/")
+
 
 
 class InvoiceStatusIndicator(QWidget):
@@ -241,6 +259,8 @@ class MainWindow(QMainWindow):
                                 panel=COLOR_PANEL,
                                 panel_border=COLOR_PANEL_BORDER,
                                 arrow=make_arrow_icon(),
+                                spin_up=make_spin_arrow_icon(up=True),
+                                spin_down=make_spin_arrow_icon(up=False),
                                 )
         )
         self._build_ui()
@@ -549,6 +569,37 @@ class MainWindow(QMainWindow):
                 color: #59616c;
                 background: #fafbfc;
             }
+
+            QDoubleSpinBox {                                                        /* unico */
+                background: #ffffff;
+                border: 1px solid #cfd4dc;
+                border-radius: 3px;
+                padding: 3px;
+                selection-background-color: #168a75;
+            }
+            QDoubleSpinBox:disabled {                                               /* unico */
+                color: #59616c;
+                background: #fafbfc;
+            }
+            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {                /* unico */
+                subcontrol-origin: border;
+                width: 18px;
+                border: none;
+                background: transparent;
+            }
+            QDoubleSpinBox::up-button { subcontrol-position: top right; }           /* unico */
+            QDoubleSpinBox::down-button { subcontrol-position: bottom right; }      /* unico */
+            QDoubleSpinBox::up-arrow {                                              /* unico */
+                image: url($spin_up);
+                width: 8px;
+                height: 4px;
+            }
+            QDoubleSpinBox::down-arrow {                                            /* unico */
+                image: url($spin_down);
+                width: 8px;
+                height: 4px;
+            }
+
             QTableWidget {
                 background: #ffffff;
                 border: 1px solid #e1e4e8;
