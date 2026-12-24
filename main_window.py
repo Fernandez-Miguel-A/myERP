@@ -213,7 +213,7 @@ class MainWindow(QMainWindow):
         self.__clave_app = None #### idem anterior.
         self.obj_correo = None
         self._lista_actividad = ""
-        self._tabla_reportes = ""
+        self._tabla_reportes = "" # vease seccion: Reportes
 
         self._page_names = [
             "Inicio",
@@ -1170,23 +1170,24 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.vendor_search, 1)
 
         self.vendor_status_filter = QComboBox()
+        self.vendor_status_filter.setObjectName("WEstilizados")
         self.vendor_status_filter.addItems(
-            ["Active suppliers", "Archived suppliers", "All suppliers"]
+            ["Proveedores Activos", "Proveedores Archivados", "Todos los Proveedores"]
         )
         self.vendor_status_filter.currentTextChanged.connect(self._refresh_vendors)
         toolbar.addWidget(self.vendor_status_filter)
         layout.addLayout(toolbar)
 
         actions = QHBoxLayout()
-        self.add_vendor_button = QPushButton("New Vendor")
+        self.add_vendor_button = QPushButton("Nuevo Proveedor")
         self.add_vendor_button.setObjectName("primaryButton")
         self.add_vendor_button.clicked.connect(self._create_vendor)
         actions.addWidget(self.add_vendor_button)
-        self.edit_vendor_button = QPushButton("Edit")
+        self.edit_vendor_button = QPushButton("Editar")
         self.edit_vendor_button.clicked.connect(self._edit_selected_vendor)
         self.edit_vendor_button.setEnabled(False)
         actions.addWidget(self.edit_vendor_button)
-        self.archive_vendor_button = QPushButton("Archive")
+        self.archive_vendor_button = QPushButton("Archivar")
         self.archive_vendor_button.clicked.connect(self._toggle_vendor_archive)
         self.archive_vendor_button.setEnabled(False)
         actions.addWidget(self.archive_vendor_button)
@@ -1410,6 +1411,7 @@ class MainWindow(QMainWindow):
         # refresh_configuration
 
     def _refresh_vendors(self, *_args: object) -> None:
+        #### Proveedores o Distribuidores
         vendors = self.database.list_vendors()
         active = [vendor for vendor in vendors if vendor.is_active]
         archived = [vendor for vendor in vendors if not vendor.is_active]
@@ -1421,9 +1423,9 @@ class MainWindow(QMainWindow):
         )
 
         status_filter = self.vendor_status_filter.currentText()
-        if status_filter == "Active suppliers":
+        if status_filter == "Proveedores Activos":
             candidates = active
-        elif status_filter == "Archived suppliers":
+        elif status_filter == "Proveedores Archivados":
             candidates = archived
         else:
             candidates = vendors
@@ -1470,13 +1472,12 @@ class MainWindow(QMainWindow):
                 item.setData(Qt.ItemDataRole.UserRole, vendor.id)
 
         self.vendors_result_label.setText(
-            f"{len(visible)} of {len(candidates)} supplier(s)"
+            f"{len(visible)} de {len(candidates)} Proveedor(es)"
         )
         self.vendors_empty_label.setText(
-            "No suppliers yet. Add a vendor to keep their business and payment "
-            "details together."
+            "Sin proveedores aún. Agrege un proveedor para mantener su negocio y sus detalles de pagos juntos."
             if not vendors
-            else "No suppliers match this search and status filter."
+            else "Ningun proveedor coincide con esta busqueda y filtro de estado."
         )
         self.vendors_empty_label.setVisible(not visible)
         self._vendor_selection_changed()
@@ -1509,7 +1510,7 @@ class MainWindow(QMainWindow):
         self.archive_vendor_button.setEnabled(vendor is not None)
         self.eliminar_vendor_button.setEnabled(vendor is not None)
         self.archive_vendor_button.setText(
-            "Archive" if vendor is not None and vendor.is_active else "Restore"
+            "Archivar" if vendor is not None and vendor.is_active else "Restaurar"
         )
 
     def _create_vendor(self) -> None:
@@ -1522,20 +1523,20 @@ class MainWindow(QMainWindow):
 
     def _edit_vendor_dialog(self, vendor: Vendor | None = None) -> None:
         dialog = QDialog(self)
-        dialog.setWindowTitle("New Vendor" if vendor is None else f"Edit · {vendor.name}")
+        dialog.setWindowTitle("Nuevo Proveedor" if vendor is None else f"Editar · {vendor.name}")
         form = QFormLayout(dialog)
         form.setFieldGrowthPolicy(
             QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
         )
         name = QLineEdit(vendor.name if vendor is not None else "")
-        name.setPlaceholderText("Legal or trading name")
+        name.setPlaceholderText("Nombre propio o comercial")
         contact = QLineEdit(vendor.contact_name if vendor is not None else "")
         email = QLineEdit(vendor.email if vendor is not None else "")
-        email.setPlaceholderText("accounts@supplier.com")
+        email.setPlaceholderText("cuenta@proveedor.com")
         phone = QLineEdit(vendor.phone if vendor is not None else "")
         tax_id = QLineEdit(vendor.tax_id if vendor is not None else "")
         address = QTextEdit(vendor.address if vendor is not None else "")
-        address.setPlaceholderText("Street, city, region and country")
+        address.setPlaceholderText("Calle, ciudad, region y país")
         address.setMaximumHeight(82)
         payment_terms = QComboBox()
         payment_terms.addItems(["Inmediato", "15 Dias", "30 Dias", "45 Dias"])
@@ -1547,15 +1548,15 @@ class MainWindow(QMainWindow):
         notes.setPlaceholderText("Internal notes, delivery preferences or reminders")
         notes.setMaximumHeight(90)
 
-        form.addRow("Supplier name *", name)
-        form.addRow("Contact person", contact)
+        form.addRow("Nombre de Proveedor *", name)
+        form.addRow("Persona de contacto", contact)
         form.addRow("Email", email)
-        form.addRow("Phone", phone)
-        form.addRow("Tax / registration ID", tax_id)
-        form.addRow("Address", address)
-        form.addRow("Payment terms", payment_terms)
-        form.addRow("Preferred currency", currency)
-        form.addRow("Internal notes", notes)
+        form.addRow("N° de Telefono", phone)
+        form.addRow("Impuesto / ID de registracion", tax_id)
+        form.addRow("Direccion", address)
+        form.addRow("Condiciones de pago", payment_terms)
+        form.addRow("Moneda de preferencia", currency)
+        form.addRow("Notas internas", notes)
         if vendor is not None:
             payment_terms.setCurrentText(vendor.payment_terms)
             currency.setCurrentText(vendor.currency)
@@ -1567,7 +1568,7 @@ class MainWindow(QMainWindow):
 
         def accept_if_valid() -> None:
             if not name.text().strip():
-                QMessageBox.warning(dialog, "Supplier name required", "Enter a supplier name.")
+                QMessageBox.warning(dialog, "Nombre de Proveedor requerido", "Ingrese un nombre de Proveedor.")
                 name.setFocus()
                 return
             dialog.accept()
@@ -1695,6 +1696,7 @@ class MainWindow(QMainWindow):
 
 ##
         self.dashboard_currency_combo = QComboBox()
+        self.dashboard_currency_combo.setObjectName("WEstilizados")
         self.dashboard_currency_combo.addItems(list(CURRENCY_SYMBOLS))
         self.dashboard_currency_combo.setCurrentText(selected_currency)
         self.dashboard_currency_combo.setFixedWidth(75)
@@ -2360,6 +2362,7 @@ class MainWindow(QMainWindow):
         amount = QDoubleSpinBox()
         amount.setDecimals(2)
         currency = QComboBox()
+        currency.setObjectName("WEstilizados")
         currency.addItems(list(CURRENCY_SYMBOLS))
         currency.setCurrentText(self.current_invoice.currency)
         selected_currency = currency.currentText()
@@ -2382,6 +2385,7 @@ class MainWindow(QMainWindow):
 
         currency.currentTextChanged.connect(update_amount_currency)
         method = QComboBox()
+        method.setObjectName("WEstilizados")
         method.addItems(["Transferencia", "Efectivo", "Tarjeta"])
         reference = QLineEdit()
         form.addRow("Cantidad", amount)
