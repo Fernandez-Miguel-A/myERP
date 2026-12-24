@@ -600,7 +600,7 @@ class MainWindow(QMainWindow):
                 height: 4px;
             }
 
-            QTableWidget {
+            QTableWidget {                                                          /* Pendiente la revision en el OBJETO de Facturacion */
                 background: #ffffff;
                 border: 1px solid #e1e4e8;
                 gridline-color: #e7e9ed;

@@ -328,14 +328,14 @@ class ProductPage(QWidget):
         self.supplier_combo.clear()
         self.supplier_combo.addItem("Sin proveedor", None)
 
-        ## Seccion Necesaria para cargar los Proveedores en la vista de Productos.
-        for vendor in self._parentWin.main_list_vendors():
-            self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui, Queda pendiente la revision del 'id' y
+### temp## Seccion Necesaria para cargar los Proveedores en la vista de Productos.
+### temp        for vendor in self._parentWin.main_list_vendors():
+### temp            self.supplier_combo.addItem(vendor.name, vendor.id) ## estoy aqui, Queda pendiente la revision del 'id' y
                                                             ## lo que significa utilizarlo
 
-        ##for supplier in self.database.list_suppliers():
-        ##    print("supplier.id", supplier["id"])
-        ##    self.supplier_combo.addItem(supplier["name"], supplier["id"])
+        for supplier in self.database.list_suppliers():                   ### temp
+            print("supplier.id", supplier["id"])                          ### temp
+            self.supplier_combo.addItem(supplier["name"], supplier["id"]) ### temp
         index = self.supplier_combo.findData(selected_id)
         self.supplier_combo.setCurrentIndex(index if index >= 0 else 0)
 
