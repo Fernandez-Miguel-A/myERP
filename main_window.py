@@ -566,7 +566,7 @@ class MainWindow(QMainWindow):
                 padding: 3px;
                 selection-background-color: #714b67; /* Modificar aqui */
             }
-            QLineEdit:read-only, QTextEdit:read-only, QDoubleSpinBox:disabled {
+            QLineEdit:read-only, QTextEdit:read-only, QDoubleSpinBox:disabled, QDoubleSpinBox:read-only {
                 color: #59616c;
                 background: #fafbfc;
             }
@@ -578,7 +578,7 @@ class MainWindow(QMainWindow):
                 padding: 3px;
                 selection-background-color: #168a75;
             }
-            QDoubleSpinBox:disabled {                                               /* unico */
+            QDoubleSpinBox:disabled, QDoubleSpinBox:read-only {                                               /* unico */
                 color: #59616c;
                 background: #fafbfc;
             }
@@ -2081,7 +2081,7 @@ class MainWindow(QMainWindow):
             for column in range(1, 5):
                 editor = self.lines_table.cellWidget(row, column)
                 if editor is not None:
-                    editor.setEnabled(enabled)
+                    editor.setReadOnly(not enabled)
 
     def _update_totals(self) -> None:
         invoice = self._collect_invoice() if hasattr(self, "customer_edit") else self.current_invoice
