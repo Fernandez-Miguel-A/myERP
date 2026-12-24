@@ -481,7 +481,7 @@ class MainWindow(QMainWindow):
             }
 
 /* ---------- QDateEdit ---------- */
-            QDateEdit#WEstilizados, QComboBox#WEstilizados {
+            QDateEdit#WEstilizados, QComboBox {
                 background: #ffffff;
                 border: none;
                 border-bottom: 1px solid #cfd4dc;  /* #36a28e #1d574d #212529 */
@@ -490,11 +490,11 @@ class MainWindow(QMainWindow):
                 selection-color: #212529;
             }
 
-            QDateEdit#WEstilizados:focus, QComboBox#WEstilizados:focus {
+            QDateEdit#WEstilizados:focus, QComboBox:focus {
                 border-bottom: 1px solid #36a28e;
             }
 
-            QDateEdit#WEstilizados::drop-down, QComboBox#WEstilizados::drop-down {
+            QDateEdit#WEstilizados::drop-down, QComboBox::drop-down {
                 subcontrol-origin: padding;
                 subcontrol-position: center right;
                 width: 20px;
@@ -502,7 +502,7 @@ class MainWindow(QMainWindow):
                 background: transparent;
             }
 
-            QDateEdit#WEstilizados::down-arrow, QComboBox#WEstilizados::down-arrow {
+            QDateEdit#WEstilizados::down-arrow, QComboBox::down-arrow {
                 image: url($arrow);
                 width: 8px;
                 height: 4px;
@@ -538,7 +538,7 @@ class MainWindow(QMainWindow):
             }
 /* QCalendarWidget:end */
 
-            QLineEdit, QComboBox, QTextEdit, QDoubleSpinBox {
+            QLineEdit, QTextEdit, QDoubleSpinBox {                                  /* quito a QComboBox */
                 background: #ffffff;
                 border: 1px solid #cfd4dc;
                 border-radius: 3px;
@@ -1170,7 +1170,6 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.vendor_search, 1)
 
         self.vendor_status_filter = QComboBox()
-        self.vendor_status_filter.setObjectName("WEstilizados")
         self.vendor_status_filter.addItems(
             ["Proveedores Activos", "Proveedores Archivados", "Todos los Proveedores"]
         )
@@ -1540,10 +1539,8 @@ class MainWindow(QMainWindow):
         address.setMaximumHeight(82)
         payment_terms = QComboBox()
         payment_terms.addItems(["Inmediato", "15 Dias", "30 Dias", "45 Dias"])
-        payment_terms.setObjectName("WEstilizados")
         currency = QComboBox()
         currency.addItems(list(CURRENCY_SYMBOLS))
-        currency.setObjectName("WEstilizados")
         notes = QTextEdit(vendor.notes if vendor is not None else "")
         notes.setPlaceholderText("Internal notes, delivery preferences or reminders")
         notes.setMaximumHeight(90)
@@ -1696,7 +1693,6 @@ class MainWindow(QMainWindow):
 
 ##
         self.dashboard_currency_combo = QComboBox()
-        self.dashboard_currency_combo.setObjectName("WEstilizados")
         self.dashboard_currency_combo.addItems(list(CURRENCY_SYMBOLS))
         self.dashboard_currency_combo.setCurrentText(selected_currency)
         self.dashboard_currency_combo.setFixedWidth(75)
@@ -2362,7 +2358,6 @@ class MainWindow(QMainWindow):
         amount = QDoubleSpinBox()
         amount.setDecimals(2)
         currency = QComboBox()
-        currency.setObjectName("WEstilizados")
         currency.addItems(list(CURRENCY_SYMBOLS))
         currency.setCurrentText(self.current_invoice.currency)
         selected_currency = currency.currentText()
@@ -2385,7 +2380,6 @@ class MainWindow(QMainWindow):
 
         currency.currentTextChanged.connect(update_amount_currency)
         method = QComboBox()
-        method.setObjectName("WEstilizados")
         method.addItems(["Transferencia", "Efectivo", "Tarjeta"])
         reference = QLineEdit()
         form.addRow("Cantidad", amount)
