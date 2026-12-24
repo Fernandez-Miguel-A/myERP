@@ -601,8 +601,8 @@ class MainWindow(QMainWindow):
                 height: 4px;
             }
 
-            QTableWidget {                                                          /* Pendiente la revision en el OBJETO de Facturacion */
-                background: #ffffff;
+            QTableWidget {              /* Pendiente la revision en el OBJETO de Inicio, Productos y Proveedores */
+                background: #ffffff;            /*  los 3 tienen el color de fondo en verde  excepto en los demás que tiene color violeta*/
                 border: 1px solid #e1e4e8;
                 gridline-color: #e7e9ed;
                 selection-background-color: #714b67; /* 1° def: #f0eaf0, other: #714b67 */
@@ -636,7 +636,7 @@ class MainWindow(QMainWindow):
             }
             QLineEdit#lineDescription { font-style: italic; color: #707782; }
             QTableWidget QLineEdit#lineDescription[rowSelected="true"] { color: #3d3440; }
-            
+
             QHeaderView::section {
                 background: #fbfbfc;
                 border: none;
