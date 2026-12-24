@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QScrollArea,
     QStackedWidget,
+    QApplication,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
@@ -606,6 +607,36 @@ class MainWindow(QMainWindow):
                 gridline-color: #e7e9ed;
                 selection-background-color: #714b67; /* 1° def: #f0eaf0, other: #714b67 */
             }
+            /* Widgets internos de la fila seleccionada (Facturacion) */
+            QTableWidget QWidget[rowSelected="true"] {
+                background: #714b67;
+                color: #ffffff;
+            }
+            QTableWidget QDoubleSpinBox[rowSelected="true"] {
+                background: #714b67;
+                color: #ffffff;
+                selection-background-color: #ffffff;
+                selection-color: #714b67;
+            }
+            /* QLineEdit incrustados (Producto / Descripcion) */
+            QTableWidget QLineEdit[rowSelected="true"] {
+                background: #bcadb8;
+                color: #242a35;
+                selection-background-color: #714b67;
+                selection-color: #ffffff;
+                placeholder-text-color: #4f4450;
+            }
+            /* QLineEdit interno del QDoubleSpinBox: mantiene el color de la fila */
+            QTableWidget QDoubleSpinBox[rowSelected="true"] QLineEdit {
+                background: transparent;
+                color: #ffffff;
+                border: none;
+                selection-background-color: #ffffff;
+                selection-color: #714b67;
+            }
+            QLineEdit#lineDescription { font-style: italic; color: #707782; }
+            QTableWidget QLineEdit#lineDescription[rowSelected="true"] { color: #3d3440; }
+            
             QHeaderView::section {
                 background: #fbfbfc;
                 border: none;
@@ -1115,6 +1146,10 @@ class MainWindow(QMainWindow):
         self.lines_table.setColumnWidth(5, 135)
         self.lines_table.verticalHeader().setVisible(False)
         layout.addWidget(self.lines_table, 1)
+        self.lines_table.selectionModel().selectionChanged.connect(
+            self._paint_selected_line
+        )
+        QApplication.instance().focusChanged.connect(self._select_focused_line)
 
         line_actions = QHBoxLayout()
         self.add_line_button = QPushButton("Add a line")
@@ -1955,7 +1990,7 @@ class MainWindow(QMainWindow):
             description_edit.setPlaceholderText("Description")
             description_edit.setFrame(False)
             description_edit.setMinimumHeight(25) ### aqui
-            description_edit.setStyleSheet("font-style: italic; color: #707782;")
+            description_edit.setObjectName("lineDescription")
             product_layout.addWidget(product_edit)
             product_layout.addWidget(description_edit)
             self.lines_table.setCellWidget(row, 0, product_panel)
@@ -1977,6 +2012,32 @@ class MainWindow(QMainWindow):
                 editor.valueChanged.connect(self._line_changed)
             self.lines_table.setRowHeight(row, 80) ### aqui
         self._set_invoice_editable(self.current_invoice.status == "BORRADOR")
+
+    def _paint_selected_line(self, *_args: object) -> None:
+        selected = {
+            index.row() for index in self.lines_table.selectionModel().selectedIndexes()
+        }
+        for row in range(self.lines_table.rowCount()):
+            for column in range(self.lines_table.columnCount()):
+                cell = self.lines_table.cellWidget(row, column)
+                if cell is None:
+                    continue
+                cell.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+                for widget in (cell, *cell.findChildren(QWidget)):
+                    widget.setProperty("rowSelected", row in selected)
+                    widget.style().unpolish(widget)
+                    widget.style().polish(widget)
+                    widget.update()
+
+    def _select_focused_line(self, _old: QWidget | None, new: QWidget | None) -> None:
+        if new is None or not self.lines_table.isAncestorOf(new):
+            return
+        for row in range(self.lines_table.rowCount()):
+            for column in range(self.lines_table.columnCount()):
+                cell = self.lines_table.cellWidget(row, column)
+                if cell is not None and (cell is new or cell.isAncestorOf(new)):
+                    self.lines_table.selectRow(row)
+                    return
 
     @staticmethod
     def _number_editor(value: float, maximum: float, decimals: int) -> QDoubleSpinBox:
