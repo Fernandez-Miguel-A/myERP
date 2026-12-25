@@ -100,6 +100,7 @@ class DashboardPage(QWidget):
         activity_layout.addWidget(self.activity_list)
         panels.addWidget(activity_group, 2)
         root.addLayout(panels, 1)
+        self.refresh()
 
     def refresh(self) -> None:
         summary = self.database.summary()
@@ -132,7 +133,8 @@ class DashboardPage(QWidget):
             card_layout.addWidget(detail)
             self.cards_layout.addWidget(card, 0, column)
 
-        products = self.database.list_products(low_stock=True, CI_AI=True)
+        products = self.database.list_products(low_stock=False, CI_AI=True)
+        print("\n\n DashboardPage:refresh():list_products", products)
         self.low_table.setRowCount(len(products))
         for row_index, product in enumerate(products):
             self.low_table.setItem(row_index, 0, QTableWidgetItem(product["reference"]))
@@ -347,6 +349,8 @@ class ProductPage(QWidget):
             self.search_input.text(), self.low_stock_checkbox.isChecked(), 
             CI_AI=True
         )
+        print("\n\n ProductPage:refresh_table():list_products", products)
+        print(f"\n\n text: '{self.search_input.text()}'")
         self._loading = True
         self.table.setRowCount(len(products))
         selected_row = -1

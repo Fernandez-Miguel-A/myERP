@@ -650,6 +650,8 @@ class MainWindow(QMainWindow):
             QLabel#muted { color: #707782; }
             QLabel#totalLabel { font-size: 17px; font-weight: 700; }
             QLabel#statValue { color: #714b67; font-size: 23px; font-weight: 700; }
+
+
             QWidget#inventoryInicio QLabel#pageTitle {
                 font-size: 24px;
                 font-weight: 700;
@@ -698,6 +700,12 @@ class MainWindow(QMainWindow):
                 color: #1d574d;
                 background: #e3f2ee;
             }
+            QWidget#inventoryInicio QTableWidget::item:selected {
+                color: #1d574d;
+                background: #e3f2ee;
+            }
+
+
             QWidget#inventoryProductos QLabel#pageTitle {
                 font-size: 24px;
                 font-weight: 700;
