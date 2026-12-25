@@ -571,31 +571,31 @@ class MainWindow(QMainWindow):
                 background: #fafbfc;
             }
 
-            QDoubleSpinBox {                                                        /* unico */
+            QDoubleSpinBox, QSpinBox {                                                        /* unico */
                 background: #ffffff;
                 border: 1px solid #cfd4dc;
                 border-radius: 3px;
                 padding: 3px;
                 selection-background-color: #168a75;
             }
-            QDoubleSpinBox:disabled, QDoubleSpinBox:read-only {                                               /* unico */
+            QDoubleSpinBox:disabled, QDoubleSpinBox:read-only, QSpinBox:disabled, QSpinBox:read-only {                                               /* unico */
                 color: #59616c;
                 background: #fafbfc;
             }
-            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {                /* unico */
+            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button, QSpinBox::up-button, QSpinBox::down-button  {                /* unico */
                 subcontrol-origin: border;
                 width: 18px;
                 border: none;
                 background: transparent;
             }
-            QDoubleSpinBox::up-button { subcontrol-position: top right; }           /* unico */
-            QDoubleSpinBox::down-button { subcontrol-position: bottom right; }      /* unico */
-            QDoubleSpinBox::up-arrow {                                              /* unico */
+            QDoubleSpinBox::up-button, QSpinBox::up-button { subcontrol-position: top right; }           /* unico */
+            QDoubleSpinBox::down-button, QSpinBox::down-button { subcontrol-position: bottom right; }      /* unico */
+            QDoubleSpinBox::up-arrow, QSpinBox::up-arrow {                          /* unico */
                 image: url($spin_up);
                 width: 8px;
                 height: 4px;
             }
-            QDoubleSpinBox::down-arrow {                                            /* unico */
+            QDoubleSpinBox::down-arrow, QSpinBox::down-arrow {                      /* unico */
                 image: url($spin_down);
                 width: 8px;
                 height: 4px;
