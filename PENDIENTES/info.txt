@@ -1,0 +1,3 @@
+Los QComboBox de las diferentes pestañas tienen estilos diferentes.
+En "Productos" al hacer foco en uno un borde de color rodea a todo el elemento;
+pero en "Facturacion" y los otros el borde de color solo aparece por debajo del elemento.
