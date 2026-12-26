@@ -638,12 +638,12 @@ class MainWindow(QMainWindow):
             QTableWidget QLineEdit#lineDescription[rowSelected="true"] { color: #3d3440; }
 
             QHeaderView::section {
-                background: #fbfbfc;
+                background: #f3f6f7;
                 border: none;
                 border-bottom: 1px solid #e1e4e8;
-                color: #39414d;
+                color: #60707c;
                 font-weight: 600;
-                padding: 9px;
+                padding: 9px 7px;
             }
             QLabel#invoiceNumber { font-size: 27px; font-weight: 600; }
             QLabel#sectionTitle { font-size: 22px; font-weight: 600; }
@@ -780,14 +780,6 @@ class MainWindow(QMainWindow):
                 padding: 4px;
                 outline: 0;
             }
-            QWidget#inventoryProductos QHeaderView::section {
-                background: #f3f6f7;
-                color: #60707c;
-                border: none;
-                border-bottom: 1px solid #e2e8eb;
-                padding: 9px 7px;
-                font-weight: 600;
-            }
             QWidget#inventoryProductos QTableWidget::item {
                 padding: 6px;
                 border: none;
@@ -867,14 +859,6 @@ class MainWindow(QMainWindow):
                 border-radius: 7px;
                 padding: 4px;
                 outline: 0;
-            }
-            QWidget#inventoryVendors QHeaderView::section {
-                background: #f3f6f7;
-                color: #60707c;
-                border: none;
-                border-bottom: 1px solid #e2e8eb;
-                padding: 9px 7px;
-                font-weight: 600;
             }
             QWidget#inventoryVendors QTableWidget::item {
                 padding: 6px;
@@ -2193,17 +2177,14 @@ class MainWindow(QMainWindow):
 
     def _confirm_pending_changes(self) -> list:
         if not self._was_modify:
-            print("\n\n _confirm_pending_changes::self._was_modify:", self._was_modify)
             return [True, QDialogButtonBox.StandardButton.Discard.value]
         choice = QMessageBox.question(self, "Unsaved changes",
             "Save changes to this invoice before leaving?",
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel
         )
-        print("\n\n\n _confirm_pending_changes::choice", choice == QMessageBox.StandardButton.Save.value, choice, QMessageBox.StandardButton.Save.value)
         if choice == QMessageBox.StandardButton.Save.value:
             return [self._save_current(), choice]
-        print("\n _confirm_pending_changes:: Discard or Cancel!")
         return [choice == QMessageBox.StandardButton.Discard.value, choice]
 
     def _save_current(self) -> bool:
