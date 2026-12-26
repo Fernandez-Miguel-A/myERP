@@ -485,13 +485,15 @@ class MainWindow(QMainWindow):
             QPushButton#navButton {
                 background: transparent;
                 border: none;
-                padding: 9px 10px;
-                min-width: 70px
+                padding: 7px 10px 9px 10px;
+                min-height: 34px;
+                min-width: 70px;
             }
             QPushButton#navButton:checked {
                 color: #714b67;
                 border-bottom: 2px solid #714b67;
                 font-weight: 500;                 /* ---------- font-weight=600 provoca un recorte en el texto de la pestaña. ---------- */
+                padding: 7px 10px 9px 10px;
             }
             QPushButton#linkButton {
                 color: #087c86;
