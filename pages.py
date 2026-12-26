@@ -654,3 +654,18 @@ class ProductPage(QWidget):
             return
         self.notify(f"Catálogo exportado: {path}")
 
+
+
+class Mailing(QWidget):
+    """docstring for Mailing"""
+    def __init__(self, parent):
+        super(Mailing, self).__init__(parent)
+        # if index == 0:
+        #     self.setKey()
+        # elif index == 7:
+        #     self.msj_ok = Informacion_msj(None, "Widget Elegido", 2)
+        #     esquina = self.pages.mapToGlobal(self.pages.rect().topRight())
+        #     self.msj_ok.setPos(esquina)
+        #     self.msj_ok.show()
+        # elif index == 2:
+        #     self.nuevo_correo()

@@ -44,6 +44,7 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QVBoxLayout,
     QWidget,
+    QCheckBox
 )
 from PySide6.QtGui import QPixmap
 
@@ -59,7 +60,7 @@ else:
 from main_definitions import *
 from libs.conectores import _Correo
 from database_v1 import Database as InventoryDatabase
-from pages import DashboardPage, ProductPage
+from pages import DashboardPage, ProductPage, Mailing
 
 from ui_files.get_api_key import Ui_Dialog
 from ui_files.nuevo_CORREO import Ui_Correo
@@ -243,6 +244,7 @@ class MainWindow(QMainWindow):
             "Proveedores",
             "Reportes",
             "Configuracion",
+            "Mailing",
         ]
         self.inventory_database = InventoryDatabase()
         self.setWindowTitle("App Facturación")
@@ -276,7 +278,15 @@ class MainWindow(QMainWindow):
         if self.__clave_app is None:
             QMessageBox.information(self, "Api_key", "No se cargo ninguna Api_key para esta sesion")
             return
+        if self.obj_correo is not None:
+            self.obj_correo.deleteLater()
+            # print(f"\n\n nuevo_correo:: self.obj_correo:{self.obj_correo}")
+            # self.obj_correo.setClave_de_app(self.__clave_app)
+            # self.obj_correo.show()
+            # return
         self.obj_correo = _Correo(self, self.pages)
+        self.obj_correo.accepted.connect(self.sendMessage)
+        self.obj_correo.rejected.connect(self.resetMessage)
         self.obj_correo.setClave_de_app(self.__clave_app)
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
         self.obj_correo.insertPlainText(self._lista_actividad)
@@ -336,6 +346,11 @@ class MainWindow(QMainWindow):
 
 
     def setKey(self):
+        if self.check_state.isChecked():
+            return
+        if self.obj and not self.check_state.isChecked():
+            self.obj.show()
+            return
         self.obj = QDialog(self)
         self._diag_ui = Ui_Dialog()
         self._diag_ui.setupUi(self.obj)
@@ -346,9 +361,11 @@ class MainWindow(QMainWindow):
             if x 
             else self._diag_ui.lineEdit.setStyleSheet(ROJO)
         )
-
         self.obj.accepted.connect(self.setApikey)
+        self.obj.accepted.connect(lambda: self.check_state.setCheckState(Qt.Checked))
+        self.obj.accepted.connect(self.nuevo_correo)
         #self.obj.rejected.connect(Dialog.reject)
+        self.obj.rejected.connect(lambda: self.check_state.setCheckState(Qt.Checked))
         self.obj.show()
 
     def setApikey(self):
@@ -367,8 +384,7 @@ class MainWindow(QMainWindow):
         keyring.set_password("mi_app_correo", "myerp.myapp.2026@gmail.com", self.__clave_app)
 
         # cada vez que enviás
-        self.__clave_app = keyring.get_password("mi_app_correo", "myerp.myapp.2026@gmail.com")
-        if self.__clave_app is None:
+        if keyring.get_password("mi_app_correo", "myerp.myapp.2026@gmail.com") is None:
             QMessageBox.information(self, "Api_key", "¡Hubo un error en la vericacion del APIkey ingresada!")
 
 
@@ -912,6 +928,7 @@ class MainWindow(QMainWindow):
         self._build_vendors_page()
         self._build_reporting_page()
         self._build_configuration_page()
+        self._build_mailing_page()
 ##        self._build_proveedores_page()
         layout.addWidget(self.pages, 1)
 
@@ -1367,6 +1384,37 @@ class MainWindow(QMainWindow):
         layout.addStretch(1)
         self.pages.addWidget(page)
 
+    def _build_mailing_page(self) -> None:
+        page, layout = self._page_container(
+            "Mailing", "Informacion de Correos."
+        )
+        form_card = QFrame()
+        form_card.setObjectName("pageCard")
+        form = QFormLayout(form_card)
+        form.setContentsMargins(20, 20, 20, 20)
+        self.but = QPushButton("Redactar mensaje")
+        self.but.setMaximumWidth(135)
+        self.but.setMinimumWidth(135)
+        self.but.clicked.connect(self._refresh_mailing)
+        form.addRow(self.but)
+        self.check_state = QCheckBox("Contraseña de aplicacion por defecto")
+        self.check_state.checkStateChanged.connect(lambda x: self.setKey() if x != Qt.CheckState else "")
+        form.addRow(self.check_state)
+        layout.addWidget(form_card)
+        layout.addStretch(1)
+        #self.mailing = Mailing(page)
+        self.pages.addWidget(page)
+
+    def sendMessage(self):
+        try:
+            QThreadPool.globalInstance().start(self.obj_correo._task)
+            self.resetMessage()
+        except (AttributeError, NameError) as e:
+            pass
+
+    def resetMessage(self):
+        self.obj_correo._task = None
+
     def _build_inicio_page(self) -> None:
         self.inicio = DashboardPage(self.inventory_database)
         self.inicio._limpia_recientes.connect(self.limpiar_actividad)
@@ -1448,15 +1496,11 @@ class MainWindow(QMainWindow):
         for page_name, button in self._nav_buttons.items():
             button.setChecked(page_name == name)
 
-        if index == 0:
-            self.setKey()
-        elif index == 7:
+        if index == 7:
             self.msj_ok = Informacion_msj(None, "Widget Elegido", 2)
             esquina = self.pages.mapToGlobal(self.pages.rect().topRight())
             self.msj_ok.setPos(esquina)
             self.msj_ok.show()
-        elif index == 2:
-            self.nuevo_correo()
 
         if name != self._page_names[2]:
             self._refresh_pages(index)
@@ -1465,6 +1509,11 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentIndex(index)
         self.lines_tab_button.setChecked(index == 0)
         self.info_tab_button.setChecked(index == 1)
+
+    def _refresh_mailing(self):
+        self.setKey()
+        if self.check_state.isChecked():
+            self.nuevo_correo()
 
     def _refresh_pages(self, page_idx:int =-1) -> None:
         # deberia actualizar solo una pestaña al presionar un boton
@@ -1488,6 +1537,8 @@ class MainWindow(QMainWindow):
         if page_idx == 6 or page_idx == -1:
             self._refresh_reporting(invoices)
         # refresh_configuration
+        if page_idx == 8:
+            self._refresh_mailing()
 
     def _refresh_vendors(self, *_args: object) -> None:
         #### Proveedores o Distribuidores
@@ -2371,11 +2422,6 @@ class MainWindow(QMainWindow):
         return True
 
     def _print_and_send(self) -> None:
-        try:
-            QThreadPool.globalInstance().start(self.obj_correo._task)
-            self.obj_correo._task = None
-        except (AttributeError, NameError) as e:
-            pass
         if self.current_invoice.status == "BORRADOR":
             q = QMessageBox.question(
                 self,
