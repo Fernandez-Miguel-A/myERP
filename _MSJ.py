@@ -24,6 +24,7 @@ class Informacion_msj(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup)# Qt.Dialog | 
         self.setAttribute(Qt.WA_TranslucentBackground)
 
+        self.resize(360, 76)
 
         # La sombra no se puede hacer con QSS
         sombra = QGraphicsDropShadowEffect(self.ui.card)
