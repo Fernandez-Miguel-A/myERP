@@ -126,6 +126,24 @@ def make_spin_arrow_icon(up: bool= True) -> str:
     pm.save(path, "PNG")
     return path.replace("\\", "/")
 
+class ApiKeyDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.ui = Ui_Dialog()
+        self.ui.setupUi(self)
+
+        self.ui.lineEdit.setStyleSheet(VERDE)
+        self.ui.chk_sys.toggled["bool"].connect(lambda x: 
+            self.ui.lineEdit.setStyleSheet(VERDE)
+            if x 
+            else self.ui.lineEdit.setStyleSheet(ROJO)
+        )
+        self.accepted.connect(lambda: self.ui.chk_sys.setCheckState(Qt.Checked))
+        self.rejected.connect(lambda: self.ui.chk_sys.setCheckState(Qt.Checked))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.ui.lineEdit.clear()
 
 
 class InvoiceStatusIndicator(QWidget):
@@ -351,24 +369,15 @@ class MainWindow(QMainWindow):
         if self.obj and not self.check_state.isChecked():
             self.obj.show()
             return
-        self.obj = QDialog(self)
-        self._diag_ui = Ui_Dialog()
-        self._diag_ui.setupUi(self.obj)
+        self.obj = ApiKeyDialog(self)
+        self._diag_ui = self.obj.ui
    
-        self._diag_ui.lineEdit.setStyleSheet(VERDE)
-        self._diag_ui.chk_sys.toggled["bool"].connect(lambda x: 
-            self._diag_ui.lineEdit.setStyleSheet(VERDE)
-            if x 
-            else self._diag_ui.lineEdit.setStyleSheet(ROJO)
-        )
+
         self.obj.accepted.connect(self.setApikey)
         self.obj.accepted.connect(lambda: self.check_state.setCheckState(Qt.Checked))
         self.obj.accepted.connect(self.nuevo_correo)
         #self.obj.rejected.connect(Dialog.reject)
         self.obj.rejected.connect(lambda: self.check_state.setCheckState(Qt.Checked))
-
-        self.obj.accepted.connect(lambda: self._diag_ui.chk_sys.setCheckState(Qt.Checked))
-        self.obj.rejected.connect(lambda: self._diag_ui.chk_sys.setCheckState(Qt.Checked))
 
         self.msj_key_inserted = Informacion_msj(None, "Clave API ingresada exitosamente", 0)
         self.msj_key_rejected = Informacion_msj(None, "FALLO al ingresar Clave API", 1)
