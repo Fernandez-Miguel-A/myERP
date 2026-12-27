@@ -5,9 +5,10 @@ from PySide6.QtWidgets import QApplication, QDialog, QGraphicsDropShadowEffect
 from PySide6.QtGui import QPixmap, QColor
 from PySide6.QtCore import Qt, QTimer
 
-from ui_files._msj_flota_v2_ui import Ui_Msj_flotante
+from ui_files._msj_flota_v3_ui import Ui_Msj_flotante
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+imagenes = os.path.join(BASE, "imagenes")
 
 class Informacion_msj(QDialog):
     """docstring for Informacion_msj"""
@@ -18,7 +19,7 @@ class Informacion_msj(QDialog):
         self._nombre_image = ["check_verde.png", "check_red.png", "check_blue.png"]
 
         self.ui.l_msj.setText(msj)
-        self.ui.icono.setPixmap(QPixmap(os.path.join(BASE, self._nombre_image[icon])))
+        self.ui.icono.setPixmap(QPixmap(os.path.join(imagenes, self._nombre_image[icon])))
         self.ui.btn_exit.setCursor(Qt.PointingHandCursor)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Popup)# Qt.Dialog | 
         self.setAttribute(Qt.WA_TranslucentBackground)
