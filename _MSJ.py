@@ -33,7 +33,7 @@ class Informacion_msj(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
-        QTimer.singleShot(2000, self.accept)  # 2000 ms = 2 s
+        QTimer.singleShot(3500, self.accept)  # 3500 ms = 3.5 s
 
     def setText(self, texto: str):
         self.ui.l_msj.setText(texto)
