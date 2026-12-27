@@ -4,18 +4,15 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-if __package__:
-    from .database import InvoiceDatabase
-    from .main_window import MainWindow
-else:
-    from database import InvoiceDatabase
-    from main_window import MainWindow
+
+from database import InvoiceDatabase
+from main_window import MainWindow
 
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Odoo Inv")
-    app.setOrganizationName("Odoo Inv")
+    app.setApplicationName("myERP")
+    app.setOrganizationName("App")
     window = MainWindow(InvoiceDatabase())
     window.show()
     return app.exec()

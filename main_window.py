@@ -374,8 +374,8 @@ class MainWindow(QMainWindow):
         self.msj_key_inserted.setPos(esquina)
         self.msj_key_rejected.setPos(esquina)
 
-        self.obj.accepted.connect(lambda: self.msj_key_inserted.show())
-        self.obj.rejected.connect(lambda: self.msj_key_rejected.show())
+        self.obj.accepted.connect(self.msj_key_inserted.show)
+        self.obj.rejected.connect(self.msj_key_rejected.show)
         self.obj.show()
 
     def setApikey(self):
