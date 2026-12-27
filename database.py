@@ -123,7 +123,7 @@ class InvoiceDatabase:
                 "08-12-2024",
                 "30 Dias",
                 "EUR",
-                "Posted",
+                "PUBLICADO",
                 "Please reference invoice number INV/2024/00005 during the payment.",
             ),
         )
