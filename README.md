@@ -44,6 +44,61 @@ Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 - Resumen de inventario, alertas de stock bajo e historial de actividad.
 
 
+## Construcción del ejecutable (Windows)
+
+Hay dos scripts en la raíz del proyecto:
+
+- `build_py_to_pyc.bat` (principal): prepara una copia del proyecto con la version 
+del código compilado.
+- `_build_EXE.bat`: genera el ejecutable con PyInstaller.
+
+### Preparación
+
+```powershell
+py -3.13 -m pip install -r requirements.txt
+py -3.13 -m pip install pyinstaller
+```
+
+`_build_EXE.bat` llama al comando `pyinstaller`, que debe estar en el `PATH` y
+corresponder a Python 3.13. Además, usa el ícono de Ghidra desde una ruta
+absoluta; si Ghidra no está instalado allí, edite la opción `--icon`.
+
+
+### Ejecutable a partir del codigo fuente `.pyc`
+
+1. Compile y prepare la subcarpeta:
+
+   ```powershell
+   .\build_py_to_pyc.bat
+   ```
+
+2. Genere el ejecutable desde la subcarpeta:
+
+   ```powershell
+   .\build_pyc_to_exe\_build_EXE.bat
+   ```
+
+El resultado queda en `build_pyc_to_exe\_build\main\main.exe`.
+
+`build_py_to_pyc.bat` deja en `build_pyc_to_exe`:
+
+- Los archivos `.pyc` de los módulos.
+- Los archivos `main.py` (sin compilar) e `__init__.py`.
+- La carpeta `imagenes` y el script `_build_EXE.bat`.
+
+Otros recursos (por ejemplo, archivos `.ui`, `.json` o `.dll`) no se copian.
+El script no vacía la subcarpeta antes de empezar, por lo que conviene borrarla
+si se eliminaron o renombraron archivos del proyecto.
+
+### Distribución
+
+Se usa el modo `--onedir`: para distribuir la aplicación, copie toda la carpeta
+`main`, no solo `main.exe`.
+
+Ambos `.bat` también pueden abrirse con doble clic. `build_py_to_pyc.bat` espera
+una tecla antes de cerrarse; para ver los errores de `_build_EXE.bat`, ejecútelo
+desde una terminal.
+
 ## Pruebas
 
 ```powershell
