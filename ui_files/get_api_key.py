@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'API_KEY_GOOGLE.ui'
+## Form generated from reading UI file 'API_KEY_GOOGLErpBboB.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.11.1
 ##
@@ -64,7 +64,9 @@ class Ui_Dialog(object):
         self.retranslateUi(Dialog)
         self.buttonBox.accepted.connect(Dialog.accept)
         self.buttonBox.rejected.connect(Dialog.reject)
-        self.chk_sys.clicked["bool"].connect(self.lineEdit.setDisabled)
+        self.chk_sys.toggled.connect(self.lineEdit.setDisabled)
+        Dialog.accepted.connect(self.lineEdit.clear)
+        Dialog.rejected.connect(self.lineEdit.clear)
 
         QMetaObject.connectSlotsByName(Dialog)
     # setupUi

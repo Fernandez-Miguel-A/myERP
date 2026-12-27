@@ -356,7 +356,7 @@ class MainWindow(QMainWindow):
         self._diag_ui.setupUi(self.obj)
    
         self._diag_ui.lineEdit.setStyleSheet(VERDE)
-        self._diag_ui.chk_sys.clicked["bool"].connect(lambda x: 
+        self._diag_ui.chk_sys.toggled["bool"].connect(lambda x: 
             self._diag_ui.lineEdit.setStyleSheet(VERDE)
             if x 
             else self._diag_ui.lineEdit.setStyleSheet(ROJO)
@@ -366,6 +366,9 @@ class MainWindow(QMainWindow):
         self.obj.accepted.connect(self.nuevo_correo)
         #self.obj.rejected.connect(Dialog.reject)
         self.obj.rejected.connect(lambda: self.check_state.setCheckState(Qt.Checked))
+
+        self.obj.accepted.connect(lambda: self._diag_ui.chk_sys.setCheckState(Qt.Checked))
+        self.obj.rejected.connect(lambda: self._diag_ui.chk_sys.setCheckState(Qt.Checked))
 
         self.msj_key_inserted = Informacion_msj(None, "Clave API ingresada exitosamente", 0)
         self.msj_key_rejected = Informacion_msj(None, "FALLO al ingresar Clave API", 1)

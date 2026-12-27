@@ -112,17 +112,49 @@
   </connection>
   <connection>
    <sender>chk_sys</sender>
-   <signal>clicked(bool)</signal>
+   <signal>toggled(bool)</signal>
    <receiver>lineEdit</receiver>
    <slot>setDisabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
      <x>37</x>
-     <y>280</y>
+     <y>275</y>
     </hint>
     <hint type="destinationlabel">
-     <x>108</x>
-     <y>23</y>
+     <x>76</x>
+     <y>19</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>Dialog</sender>
+   <signal>accepted()</signal>
+   <receiver>lineEdit</receiver>
+   <slot>clear()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>179</x>
+     <y>152</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>204</x>
+     <y>10</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>Dialog</sender>
+   <signal>rejected()</signal>
+   <receiver>lineEdit</receiver>
+   <slot>clear()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>291</x>
+     <y>88</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>273</x>
+     <y>29</y>
     </hint>
    </hints>
   </connection>
