@@ -5,7 +5,7 @@ cálculo de descuentos e impuestos, almacenamiento local SQLite, registro de pag
 notas de crédito, vista previa de impresión y paneles de resumen.
 
 «Print & Send» publica la factura y abre la vista previa; desde allí se puede
-imprimir o guardar como PDF. Esta versión ya puede envíar correos pero 
+imprimir o guardar como PDF. Esta versión ya puede enviar correos pero 
 todavia la construccion esta en BETA.
 El módulo de proveedores permite mantener un directorio persistente de empresas,
 contactos, datos fiscales y de contacto, condiciones de pago, moneda preferida y
@@ -31,8 +31,8 @@ La aplicación guarda sus datos exclusivamente en
 `data/invoices.sqlite3`, dentro de la raíz de este proyecto. Esta ruta no depende
 de `LOCALAPPDATA` ni del directorio personal del usuario.
 
-Tambien incluye la base de datos `gestor_productos.db`, se crea en la carpeta de la
-aplicación, y la administra las pestañas 'Inicio' y 'Productos'.
+También incluye la base de datos `gestor_productos.db`, se crea en la carpeta de la
+aplicación, y la administran las pestañas 'Inicio' y 'Productos'.
 Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 
 ## Funcionalidades que incluye la pestaña 'Productos'
@@ -48,8 +48,9 @@ Al iniciar por primera vez se cargan un producto y un proveedor de ejemplo.
 
 Hay dos scripts en la raíz del proyecto:
 
-- `build_py_to_pyc.bat` (principal): prepara una copia del proyecto con la version 
-del código compilado.
+- `build_py_to_pyc.bat`: prepara una copia del proyecto con la versión 
+del código pre-compilado. **Actualmente deprecado.**
+
 - `_build_EXE.bat`: genera el ejecutable con PyInstaller.
 
 ### Preparación
@@ -64,40 +65,25 @@ corresponder a Python 3.13. Además, usa el ícono de Ghidra desde una ruta
 absoluta; si Ghidra no está instalado allí, edite la opción `--icon`.
 
 
-### Ejecutable a partir del codigo fuente `.pyc`
+### Ejecutable a partir del codigo python
 
-1. Compile y prepare la subcarpeta:
-
-   ```powershell
-   .\build_py_to_pyc.bat
-   ```
-
-2. Genere el ejecutable desde la subcarpeta:
+Genere el ejecutable directamente:
 
    ```powershell
-   .\build_pyc_to_exe\_build_EXE.bat
+   _build_EXE.bat
    ```
 
-El resultado queda en `build_pyc_to_exe\_build\main\main.exe`.
+Para ver los errores de `_build_EXE.bat`, ejecútelo
+desde una terminal.
 
-`build_py_to_pyc.bat` deja en `build_pyc_to_exe`:
+El resultado queda en `_build\main\main.exe`.
 
-- Los archivos `.pyc` de los módulos.
-- Los archivos `main.py` (sin compilar) e `__init__.py`.
-- La carpeta `imagenes` y el script `_build_EXE.bat`.
-
-Otros recursos (por ejemplo, archivos `.ui`, `.json` o `.dll`) no se copian.
-El script no vacía la subcarpeta antes de empezar, por lo que conviene borrarla
-si se eliminaron o renombraron archivos del proyecto.
 
 ### Distribución
 
 Se usa el modo `--onedir`: para distribuir la aplicación, copie toda la carpeta
 `main`, no solo `main.exe`.
 
-Ambos `.bat` también pueden abrirse con doble clic. `build_py_to_pyc.bat` espera
-una tecla antes de cerrarse; para ver los errores de `_build_EXE.bat`, ejecútelo
-desde una terminal.
 
 ## Pruebas
 

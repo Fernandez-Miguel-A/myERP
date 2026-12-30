@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=['.'],
     binaries=[],
-    datas=[('ui_files', 'ui_files'), ('libs', 'libs'), ('imagenes', 'imagenes')],
+    datas=[('imagenes', 'imagenes')],
     hiddenimports=['database', 'main_window', 'database_v1', 'models', 'pages', 'libs.conectores', 'ui_files.get_api_key', 'ui_files.nuevo_CORREO', '_MSJ'],
     hookspath=[],
     hooksconfig={},
