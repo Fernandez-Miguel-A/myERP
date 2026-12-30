@@ -19,8 +19,8 @@ def main() -> int:
     # Identificador propio para que Windows agrupe bien la app en la barra
     if sys.platform == "win32":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("miempresa.miapp.1")
-        
-    app.setWindowIcon(QIcon(str(Path(__file__).parent / "imagenes" / "ghidra.ico")))
+
+    app.setWindowIcon(QIcon(str(Path(__file__).parent / "imagenes" / "myERP_naranja.ico")))
     app.setApplicationName("myERP")
     app.setOrganizationName("App")
     window = MainWindow(InvoiceDatabase())

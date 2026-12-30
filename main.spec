@@ -2,10 +2,10 @@
 
 
 a = Analysis(
-    ['C:/Users/MIGUEL A. FERNANDEZ/Desktop/Trabajos_Varios/Gestor_nuevo/myERP/main.py'],
-    pathex=['C:/Users/MIGUEL A. FERNANDEZ/Desktop/Trabajos_Varios/Gestor_nuevo/myERP'],
+    ['main.py'],
+    pathex=['.'],
     binaries=[],
-    datas=[('C:/Users/MIGUEL A. FERNANDEZ/Desktop/Trabajos_Varios/Gestor_nuevo/myERP/ui_files', 'ui_files'), ('C:/Users/MIGUEL A. FERNANDEZ/Desktop/Trabajos_Varios/Gestor_nuevo/myERP/libs', 'libs'), ('C:/Users/MIGUEL A. FERNANDEZ/Desktop/Trabajos_Varios/Gestor_nuevo/myERP/imagenes', 'imagenes')],
+    datas=[('ui_files', 'ui_files'), ('libs', 'libs'), ('imagenes', 'imagenes')],
     hiddenimports=['database', 'main_window', 'database_v1', 'models', 'pages', 'libs.conectores', 'ui_files.get_api_key', 'ui_files.nuevo_CORREO', '_MSJ'],
     hookspath=[],
     hooksconfig={},
@@ -32,7 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['C:/ghidra_12.2_PUBLIC_20261016/ghidra_12.2_PUBLIC/support/ghidra.ico'],
+    icon=['imagenes/myERP_naranja.ico'],
 )
 coll = COLLECT(
     exe,

@@ -7,7 +7,7 @@ pyinstaller --noconfirm --onedir --windowed ^
   --distpath "_build" ^
   --workpath "_build\build" ^
   --specpath "." ^
-  --icon "C:\ghidra_12.2_PUBLIC_20261016\ghidra_12.2_PUBLIC\support\ghidra.ico" ^
+  --icon "imagenes/myERP_naranja.ico" ^
   --paths "." ^
   --hidden-import database ^
   --hidden-import main_window ^
