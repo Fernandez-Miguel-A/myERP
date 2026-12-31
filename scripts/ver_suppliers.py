@@ -7,3 +7,4 @@ for s in db.list_suppliers():
     print(s["id"], s["name"], "- productos:", s["product_count"])
 
 db.close()
+input()
