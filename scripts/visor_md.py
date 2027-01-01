@@ -35,7 +35,7 @@ li { margin-bottom: 4px; }
 a { color: #0969da; text-decoration: none; }
 code { font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 13px; background-color: #eff1f3; }
 pre { font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 13px; white-space: pre-wrap; margin: 0; line-height: 140%; }
-th { background-color: #f6f8fa; font-weight: 600; }
+th { background-color: #e6eaef; font-weight: 600; }
 """
 
 
@@ -56,7 +56,7 @@ def bloque_codigo(codigo, lenguaje):
         lexer = TextLexer()
     coloreado = highlight(codigo, lexer, HtmlFormatter(nowrap=True, noclasses=True))
     return ('<table width="100%" cellpadding="14" cellspacing="0" style="margin-bottom:16px">'
-            f'<tr><td bgcolor="#f6f8fa"><pre>{coloreado.rstrip()}</pre></td></tr></table>')
+            f'<tr><td bgcolor="#e6eaef"><pre>{coloreado.rstrip()}</pre></td></tr></table>')
 
 
 def crear_parser():
