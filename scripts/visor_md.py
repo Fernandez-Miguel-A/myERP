@@ -26,16 +26,16 @@ EXTENSIONES = {".md", ".markdown", ".mdown", ".mkd"}
 
 CSS = """
 body { font-family: 'Segoe UI', 'Helvetica Neue', 'Noto Sans', Arial; font-size: 15px; color: #1f2328; }
-h1 { font-size: 30px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
-h2 { font-size: 23px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
-h3 { font-size: 19px; font-weight: 600; margin-top: 20px; }
-h4, h5, h6 { font-size: 15px; font-weight: 600; margin-top: 18px; }
+h1 { font-size: 30px; font-weight: 700; margin-top: 24px; margin-bottom: 8px; }
+h2 { font-size: 23px; font-weight: 700; margin-top: 24px; margin-bottom: 8px; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 20px; }
+h4, h5, h6 { font-size: 15px; font-weight: 700; margin-top: 18px; }
 p, ul, ol { margin-bottom: 14px; line-height: 150%; }
 li { margin-bottom: 4px; }
 a { color: #0969da; text-decoration: none; }
 code { font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 13px; background-color: #eff1f3; }
 pre { font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 13px; white-space: pre-wrap; margin: 0; line-height: 140%; }
-th { background-color: #e6eaef; font-weight: 600; }
+th { background-color: #e6eaef; font-weight: 700; }
 """
 
 
