@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLineEdit
                                QVBoxLayout, QWidget)
 
 EXTENSIONES = {".md", ".markdown", ".mdown", ".mkd"}
+# Lenguajes cuyos bloques de código llevan botón "Copiar"
+CON_BOTON = {"powershell", "pwsh", "ps1", "ps"}
 
 CSS = """
 body { font-family: 'Segoe UI', 'Helvetica Neue', 'Noto Sans', Arial; font-size: 15px; color: #1f2328; }
@@ -49,14 +51,21 @@ def slug(texto, usados):
     return nombre
 
 
-def bloque_codigo(codigo, lenguaje):
+def bloque_codigo(codigo, lenguaje, bloques):
     try:
         lexer = get_lexer_by_name(lenguaje) if lenguaje else TextLexer()
     except ClassNotFound:
         lexer = TextLexer()
     coloreado = highlight(codigo, lexer, HtmlFormatter(nowrap=True, noclasses=True))
+    boton = ""
+    if lenguaje.lower() in CON_BOTON:
+        # QTextBrowser no admite botones HTML: se usa un enlace "copiar:N".
+        # Sin el salto final, al pegar no se ejecuta sola la última línea.
+        boton = ('<tr><td bgcolor="#d1d9e0" align="right" style="padding:6px">'
+                 f'<a href="copiar:{len(bloques)}">📋 Copiar</a></td></tr>')
+        bloques.append(codigo.rstrip("\n"))
     return ('<table width="100%" cellpadding="14" cellspacing="0" style="margin-bottom:16px">'
-            f'<tr><td bgcolor="#e6eaef"><pre>{coloreado.rstrip()}</pre></td></tr></table>')
+            f'{boton}<tr><td bgcolor="#e6eaef"><pre>{coloreado.rstrip()}</pre></td></tr></table>')
 
 
 def crear_parser():
@@ -64,7 +73,7 @@ def crear_parser():
 
     def fence(tokens, i, options, env):
         info = tokens[i].info.split()
-        return bloque_codigo(tokens[i].content, info[0] if info else "")
+        return bloque_codigo(tokens[i].content, info[0] if info else "", env["bloques"])
 
     md.renderer.rules.update({
         "fence": fence,
@@ -85,7 +94,7 @@ def crear_parser():
 
 
 def markdown_a_html(md, texto):
-    env, usados = {}, set()
+    env, usados = {"bloques": []}, set()
     tokens = md.parse(texto, env)
     for i, token in enumerate(tokens):
         if token.type == "heading_open":
@@ -97,8 +106,9 @@ def markdown_a_html(md, texto):
             inline.children.insert(0, ancla)
     salida = md.renderer.render(tokens, md.options, env)
     # Casillas de las listas de tareas
-    return re.sub(r"<input[^>]*task-list-item-checkbox[^>]*>",
-                  lambda m: "☑" if "checked=" in m.group(0) else "☐", salida)
+    salida = re.sub(r"<input[^>]*task-list-item-checkbox[^>]*>",
+                    lambda m: "☑" if "checked=" in m.group(0) else "☐", salida)
+    return salida, env["bloques"]
 
 
 class VisorMarkdown(QTextBrowser):
@@ -109,6 +119,7 @@ class VisorMarkdown(QTextBrowser):
         self.md = crear_parser()
         self.ruta = None
         self.imagenes = {}
+        self.bloques = []
         self.red = QNetworkAccessManager(self)
         self.redibujar = QTimer(self, singleShot=True, interval=200)
         self.redibujar.timeout.connect(self.mostrar)
@@ -125,7 +136,7 @@ class VisorMarkdown(QTextBrowser):
         mismo = ruta == self.ruta
         posicion = self.verticalScrollBar().value()
         self.ruta = ruta
-        self.cuerpo = markdown_a_html(self.md, texto)
+        self.cuerpo, self.bloques = markdown_a_html(self.md, texto)
         self.setHtml(self.cuerpo)
         self.verticalScrollBar().setValue(posicion if mismo else 0)
 
@@ -245,7 +256,10 @@ class Ventana(QMainWindow):
             self.abrir(ruta)
 
     def seguir_enlace(self, url):
-        if url.scheme() in ("http", "https", "mailto"):
+        if url.scheme() == "copiar":
+            QApplication.clipboard().setText(self.visor.bloques[int(url.path())])
+            self.statusBar().showMessage("Código copiado al portapapeles", 2000)
+        elif url.scheme() in ("http", "https", "mailto"):
             QDesktopServices.openUrl(url)
         elif not url.path() and url.fragment():
             self.visor.scrollToAnchor(url.fragment())
