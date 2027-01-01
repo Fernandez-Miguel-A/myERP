@@ -252,6 +252,7 @@ class MainWindow(QMainWindow):
         self.obj_correo = None
         self._lista_actividad = ""
         self._tabla_reportes = "" # vease seccion: Reportes
+        self._tabla_proveedores = "" # vease seccion: Proveedores
 
         self._page_names = [
             "Inicio",
@@ -312,6 +313,9 @@ class MainWindow(QMainWindow):
         #self.obj_correo.insertPlainText(self._tabla_reportes)
         html0 = self.convertTable(self._tabla_reportes)
         self.obj_correo.insertHtml(html0)
+        self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
+        html1 = self.convertTable(self._tabla_proveedores)
+        self.obj_correo.insertHtml(html1)
         self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
@@ -1633,6 +1637,7 @@ class MainWindow(QMainWindow):
         )
         self.vendors_empty_label.setVisible(not visible)
         self._vendor_selection_changed()
+        self.volcar_tabla_proveedores()
 
     @staticmethod
     def _set_vendor_stat(card: QFrame, value: str) -> None:
@@ -1946,6 +1951,36 @@ class MainWindow(QMainWindow):
             lineas.append(" | ".join(valores))
 
         self._tabla_reportes += "\n".join(lineas)
+
+
+    def volcar_tabla_proveedores(self):
+        lineas = []
+        # (Opcional) encabezados
+        encabezados = []
+        for col in [
+                "Proveedor",
+                "Contacto",
+                "Email",
+                "Telefono",
+                "Clave fiscal",
+                "direccion", ## Agregado
+                "Condiciones de pago",
+                "Moneda",
+                "notas", ## Agregado
+                "Estado",
+            ]:
+            encabezados.append(col)
+        lineas.append(" | ".join(encabezados))
+
+        # Filas de datos
+        for vendor in self.database.list_vendors():
+            valores = []
+            for item in self.database._items_from_vendor(vendor): #range(self.vendors_table.columnCount()):
+                valores.append(str(item))
+            lineas.append(" | ".join(valores))
+
+        self._tabla_proveedores = "\n".join(lineas)
+
 
     def _refresh_reporting(self, invoices: list[Invoice]) -> None:
         self._tabla_reportes = ""

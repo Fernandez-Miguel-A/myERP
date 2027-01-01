@@ -676,3 +676,19 @@ class InvoiceDatabase:
             notes=row["notes"],
             is_active=bool(row["is_active"]),
         )
+
+    def _items_from_vendor(self, vendor):
+        _l_vendor = [#vendor.id,
+            vendor.name,
+            vendor.contact_name,
+            vendor.email,
+            vendor.phone,
+            vendor.tax_id,
+            vendor.address, ## falta
+            vendor.payment_terms,
+            vendor.currency,
+            vendor.notes,
+            "Activo" if vendor.is_active else "Inactivo"
+        ]
+        return _l_vendor
+
