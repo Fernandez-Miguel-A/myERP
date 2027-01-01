@@ -21,7 +21,12 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_DATABASE_PATH = Path(__file__).resolve().parent / "data" / "invoices.sqlite3"
+
+# Carpeta padre de la carpeta donde está este script
+carpeta_padre = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(carpeta_padre))
+
+DEFAULT_DATABASE_PATH = carpeta_padre / "data" / "invoices.sqlite3"
 
 # La comparación ignora mayúsculas/minúsculas y espacios alrededor,
 # así "Draft", "DRAFT" y "draft " se migran igual.

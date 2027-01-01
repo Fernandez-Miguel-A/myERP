@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+# Carpeta padre de la carpeta donde está este script
+carpeta_padre = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(carpeta_padre))
+
 from database_v1 import Database
 
 db = Database()
