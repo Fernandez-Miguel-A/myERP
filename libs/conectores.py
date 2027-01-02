@@ -68,6 +68,11 @@ class _Correo(QDialog):
         self.msj_ok = Informacion_msj(None, "Correo enviado", 0)
         self.msj_error = Informacion_msj(None, "", 1)
 
+    def setDestinatario(self, txt:str) -> None:
+        self.ui.l_edit_dest.setText(txt)
+
+    def setAsunto(self, txt:str) -> None:
+        self.ui.l_edit_asunto.setText(txt)
 
     def moveCursor(self, cur) -> None:
         self.ui.t_edit_msj.moveCursor(cur)

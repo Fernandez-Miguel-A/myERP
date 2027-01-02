@@ -90,10 +90,10 @@ class Ui_Correo(object):
     def retranslateUi(self, Correo):
         Correo.setWindowTitle(QCoreApplication.translate("Correo", u"Dialog", None))
         self.destino.setText(QCoreApplication.translate("Correo", u"Para:     ", None))
-        self.l_edit_dest.setText(QCoreApplication.translate("Correo", u"fernandez.m.alejandro@gmail.com", None))
+        self.l_edit_dest.setText("")
         self.l_edit_dest.setPlaceholderText(QCoreApplication.translate("Correo", u"nombre@mail.com", None))
         self.asunto.setText(QCoreApplication.translate("Correo", u"Asunto:  ", None))
-        self.l_edit_asunto.setText(QCoreApplication.translate("Correo", u"correo informativo", None))
+        self.l_edit_asunto.setText("")
         self.l_edit_asunto.setPlaceholderText(QCoreApplication.translate("Correo", u"Motivo del mensaje.", None))
         self.msj.setText(QCoreApplication.translate("Correo", u"Mensaje:", None))
         self.t_edit_msj.setHtml(QCoreApplication.translate("Correo", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -103,7 +103,7 @@ class Ui_Correo(object):
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
 "</style></head><body style=\" font-family:'Segoe UI'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt; font-weight:700;\">Esto es un mensaje de Prueba.</span></p></body></html>", None))
+"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p></body></html>", None))
         self.t_edit_msj.setPlaceholderText(QCoreApplication.translate("Correo", u"Mensaje.", None))
     # retranslateUi
 

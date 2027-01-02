@@ -304,19 +304,45 @@ class MainWindow(QMainWindow):
             # self.obj_correo.show()
             # return
         self.obj_correo = _Correo(self, self.pages)
+        self.obj_correo.setDestinatario("fernandez.m.alejandro@gmail.com")
+        self.obj_correo.setAsunto("info myERP")
         self.obj_correo.accepted.connect(self.sendMessage)
         self.obj_correo.rejected.connect(self.resetMessage)
         self.obj_correo.setClave_de_app(self.__clave_app)
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.Start)
+        self.obj_correo.insertHtml("""<html><head><meta name="qrichtext" content="1" /><meta charset="utf-8" /><style type="text/css">
+p, li { white-space: pre-wrap; }
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: "\2610"; }
+li.checked::marker { content: "\2612"; }
+</style></head><body style=" font-family:'Segoe UI'; font-size:9pt; font-weight:400; font-style:normal;">
+<p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:12pt; font-weight:700;">Actividad Reciente:</span></p>
+<p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:12pt; font-weight:700;"><br /></p></body></html>""")
         self.obj_correo.insertPlainText(self._lista_actividad)
-        self.obj_correo.insertPlainText("\n\n")
+        self.obj_correo.insertPlainText("\n\n\n\n")
         #self.obj_correo.insertPlainText(self._tabla_reportes)
+        self.obj_correo.insertHtml("""<html><head><meta name="qrichtext" content="1" /><meta charset="utf-8" /><style type="text/css">
+p, li { white-space: pre-wrap; }
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: "\2610"; }
+li.checked::marker { content: "\2612"; }
+</style></head><body style=" font-family:'Segoe UI'; font-size:9pt; font-weight:400; font-style:normal;">
+<p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:12pt; font-weight:700;">Reportes Reciente:</span></p>
+<p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:12pt; font-weight:700;"><br /></p></body></html>""")
         html0 = self.convertTable(self._tabla_reportes)
         self.obj_correo.insertHtml(html0)
-        self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
+        self.obj_correo.insertPlainText("\n\n\n\n")# vease tambien en: 'insertHtml()'
+        self.obj_correo.insertHtml("""<html><head><meta name="qrichtext" content="1" /><meta charset="utf-8" /><style type="text/css">
+p, li { white-space: pre-wrap; }
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: "\2610"; }
+li.checked::marker { content: "\2612"; }
+</style></head><body style=" font-family:'Segoe UI'; font-size:9pt; font-weight:400; font-style:normal;">
+<p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:12pt; font-weight:700;">Proveedores Reciente:</span></p>
+<p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:12pt; font-weight:700;"><br /></p></body></html>""")
         html1 = self.convertTable(self._tabla_proveedores)
         self.obj_correo.insertHtml(html1)
-        self.obj_correo.insertPlainText("\n\n")# vease tambien en: 'insertHtml()'
+        self.obj_correo.insertPlainText("\n\n\n\n")# vease tambien en: 'insertHtml()'
         self.obj_correo.moveCursor(QTextCursor.MoveOperation.End)
         self.obj_correo.rejected.connect(self.clearMsj)
         self.obj_correo.show()
@@ -1452,7 +1478,7 @@ class MainWindow(QMainWindow):
         self._lista_actividad = ""
 
     def agregar_actividad(self, string: str) -> None:
-        self._lista_actividad += string+"\n"
+        self._lista_actividad += " "*8+string+"\n"
 
     def main_list_vendors(self) -> list:
         return self.database.list_vendors()
@@ -1975,7 +2001,7 @@ class MainWindow(QMainWindow):
         # Filas de datos
         for vendor in self.database.list_vendors():
             valores = []
-            for item in self.database._items_from_vendor(vendor): #range(self.vendors_table.columnCount()):
+            for item in self.database._items_from_vendor(vendor):
                 valores.append(str(item))
             lineas.append(" | ".join(valores))
 
