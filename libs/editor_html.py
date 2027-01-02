@@ -188,8 +188,22 @@ class EditorHTML(QWidget):
         f.setFontStrikeOut(activo)
         self._aplicar(f)
 
+    def _color_actual(self, fondo) -> QColor:
+        """Color del comienzo de la selección, o del texto donde está el cursor."""
+        cursor = self.editor.textCursor()
+        if cursor.hasSelection():
+            # charFormat() devuelve el formato del carácter ANTERIOR al cursor
+            cursor.setPosition(cursor.selectionStart() + 1)
+        formato = cursor.charFormat() if self.editor.textCursor().hasSelection() \
+            else self.editor.currentCharFormat()
+        pincel = formato.background() if fondo else formato.foreground()
+        if pincel.style() == Qt.BrushStyle.NoBrush:  # sin color asignado
+            rol = QPalette.ColorRole.Base if fondo else QPalette.ColorRole.Text
+            return self.editor.palette().color(rol)
+        return pincel.color()
+
     def _color(self, fondo):
-        color = QColorDialog.getColor(parent=self)
+        color = QColorDialog.getColor(self._color_actual(fondo), self)
         if not color.isValid():
             return
         f = QTextCharFormat()
