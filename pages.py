@@ -69,6 +69,8 @@ class DashboardPage(QWidget):
     def __init__(self, database: Database) -> None:
         super().__init__()
         self.database = database
+        self._tabla_inicio = ""
+
         root = QVBoxLayout(self)
         root.setContentsMargins(26, 22, 26, 26)
         root.setSpacing(18)
@@ -94,7 +96,7 @@ class DashboardPage(QWidget):
         low_layout.addWidget(self.low_table)
         panels.addWidget(low_group, 3)
 
-        activity_group = QGroupBox("Actividad reciente")
+        activity_group = QGroupBox("Actividad reciente:")
         activity_layout = QVBoxLayout(activity_group)
         self.activity_list = QListWidget()
         activity_layout.addWidget(self.activity_list)
@@ -154,6 +156,32 @@ class DashboardPage(QWidget):
             self._recientes.emit(f'{date}  ·  {item["message"]}\n{name}')
         if not self.activity_list.count():
             self.activity_list.addItem("Todavía no hay movimientos.")
+        self.volcar_tabla_inicio()
+
+
+    def volcar_tabla_inicio(self):
+        self._tabla_inicio = ""
+        lineas = []
+        # (Opcional) encabezados
+        encabezados = []
+        for col in range(self.low_table.columnCount()):
+            h = self.low_table.horizontalHeaderItem(col)
+            encabezados.append(h.text() if h else "")
+        lineas.append(" | ".join(encabezados))
+
+        # Filas de datos
+        for fila in range(self.low_table.rowCount()):
+            valores = []
+            for col in range(self.low_table.columnCount()):
+                item = self.low_table.item(fila, col)
+                valores.append(item.text() if item else "")
+            lineas.append(" | ".join(valores))
+
+        self._tabla_inicio += "\n".join(lineas)
+
+    def getInicio(self) -> str:
+        return self._tabla_inicio
+
 
 
 class ProductPage(QWidget):
