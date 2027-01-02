@@ -99,10 +99,12 @@ class EditorHTML(QWidget):
         self.estilo.addItems(["Normal", "Título 1", "Título 2", "Título 3"])
         self.estilo.activated.connect(self._titulo)
         b.addWidget(self.estilo)
+        b.addSeparator()
 
         self.fuente = QFontComboBox()
         self.fuente.textActivated.connect(self._familia)
         b.addWidget(self.fuente)
+        b.addSeparator()
 
         self.tamano = QComboBox()
         self.tamano.setEditable(True)
