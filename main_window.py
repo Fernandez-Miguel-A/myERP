@@ -653,6 +653,15 @@ li.checked::marker { content: "\2612"; }
                 background: #fafbfc;
             }
 
+            QTextEdit#MAILs {                                  /* solo para el editor del MAIL */
+                background: #ffffff;
+                border: 1px solid #cfd4dc;
+                border-radius: 3px;
+                padding: 3px;
+                /*selection-background-color: #714b67;*/
+                selection-background-color: palette(highlight);
+                selection-color: palette(highlighted-text);
+            }
             QDoubleSpinBox, QSpinBox {                                                        /* unico */
                 background: #ffffff;
                 border: 1px solid #cfd4dc;

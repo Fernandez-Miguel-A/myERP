@@ -3,9 +3,9 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import (QAction, QActionGroup, QFont, QKeySequence,
-                           QTextBlockFormat, QTextCharFormat, QTextCursor,
-                           QTextListFormat)
+from PySide6.QtGui import (QAction, QActionGroup, QColor, QFont, QKeySequence,
+                           QPalette, QTextBlockFormat, QTextCharFormat,
+                           QTextCursor, QTextListFormat)
 from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QFileDialog,
                                QFontComboBox, QMainWindow, QMessageBox,
                                QPlainTextEdit, QStackedWidget, QTextEdit,
@@ -19,6 +19,7 @@ class EditorHTML(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.editor = QTextEdit()
+        self.editor.setObjectName("MAILs")
         base = QFont(self.editor.font())
         base.setPointSize(TAMANO_BASE)
         self.editor.document().setDefaultFont(base)
